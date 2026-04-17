@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataGuild — AI Collaboration Framework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f8f7fb;--bg3:#f1eef8;
+  --txt:#1a1a1a;--txt2:#4a4a4a;--txt3:#888;
+  --border:#e0d8ed;--border2:#c9b8e0;
+  --dg:#4b0082;--dgl:#f3eaff;--dgt:#3a006a;
+  --sub:#333333;
+  --green:#3B6D11;--greenl:#EAF3DE;
+  --amber:#854F0B;--amberl:#FAEEDA;
+  --coral:#993C1D;--corall:#FAECE7;
+  --blue:#185FA5;--bluel:#E6F1FB;
+  --teal:#0F6E56;--teall:#E1F5EE;
+  --mono:'IBM Plex Mono',monospace;--sans:'Roboto',sans-serif
+}
+body{font-family:var(--sans);color:var(--txt);background:#f0ecf8;font-size:14px;line-height:1.6;min-height:100vh}
+.page-wrap{max-width:1100px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:0}
+.page-header{background:var(--dg);color:#fff;border-radius:12px 12px 0 0;padding:14px 24px;display:flex;align-items:center;gap:16px}
+.page-header-logo{font-size:14px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9}
+.page-header-title{font-size:13px;font-weight:400;opacity:0.7}
+.page-header-badge{margin-left:auto;font-size:10px;background:rgba(255,255,255,0.15);padding:3px 10px;border-radius:20px;letter-spacing:0.05em}
+.shell{display:flex;min-height:620px;border:none;border-radius:0 0 12px 12px;overflow:hidden;background:var(--bg);box-shadow:0 4px 24px rgba(75,0,130,0.12)}
+.sidebar{width:240px;flex-shrink:0;border-right:1px solid var(--border);background:var(--bg2);padding:16px 0;display:flex;flex-direction:column;overflow-y:auto;max-height:680px}
+.nav-sec{padding:9px 16px 3px;font-size:9px;font-weight:700;color:var(--dg);letter-spacing:0.12em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:9px;padding:5px 16px;cursor:pointer;font-size:12px;color:var(--txt2);font-weight:400;border-left:2px solid transparent;transition:all 0.12s;user-select:none}
+.nav-item:hover{background:var(--bg);color:var(--txt)}
+.nav-item.active{background:var(--bg);color:var(--dg);font-weight:500;border-left-color:var(--dg)}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:currentColor;flex-shrink:0;opacity:0.35}
+.nav-item.active .nav-dot{opacity:1}
+.content{flex:1;overflow-y:auto;padding:24px 28px;max-height:680px}
+.section{display:none}.section.active{display:block}
+h1{font-size:20px;font-weight:700;color:var(--dg);margin-bottom:6px;line-height:1.3}
+h2{font-size:16px;font-weight:500;color:var(--dg);margin:20px 0 8px}
+h3{font-size:13px;font-weight:500;color:var(--sub);margin:12px 0 5px}
+p{font-size:13px;color:var(--txt2);margin-bottom:8px;line-height:1.7}
+.lead{font-size:13.5px;color:var(--txt);margin-bottom:14px;line-height:1.7}
+.tag{display:inline-block;font-size:10px;font-weight:500;padding:1px 6px;border-radius:4px;font-family:var(--mono);margin-right:3px;margin-bottom:2px}
+.tag-dg{background:var(--dgl);color:var(--dgt)}.tag-green{background:var(--greenl);color:var(--green)}.tag-amber{background:var(--amberl);color:var(--amber)}.tag-coral{background:var(--corall);color:var(--coral)}.tag-blue{background:var(--bluel);color:var(--blue)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+.card-title{font-size:12.5px;font-weight:500;color:var(--dg);margin-bottom:4px}
+.card p{margin-bottom:0;font-size:12.5px}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tool-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 11px}
+.tool-name{font-size:12px;font-weight:500;color:var(--txt);font-family:var(--mono)}
+.tool-role{font-size:11px;color:var(--txt2);margin-top:2px}
+.step{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.step-num{width:20px;height:20px;border-radius:50%;background:var(--dgl);color:var(--dgt);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-title{font-size:12.5px;font-weight:500;color:var(--dg);margin-bottom:2px}
+.step-body p{margin-bottom:0;font-size:12.5px}
+code{font-family:var(--mono);font-size:10.5px;background:var(--bg3);padding:1px 5px;border-radius:4px;color:var(--txt)}
+.cb{background:#1e1e2e;border-radius:8px;padding:12px 14px;font-family:var(--mono);font-size:10.5px;color:#cdd6f4;margin:6px 0 12px;overflow-x:auto;white-space:pre;line-height:1.8}
+.cc{color:#585b70}.ck{color:#cba6f7}.cs{color:#f38ba8}.cg{color:#a6e3a1}
+.tw{overflow-x:auto;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:5px 9px;font-size:9.5px;font-weight:700;color:var(--dg);letter-spacing:0.06em;text-transform:uppercase;border-bottom:1px solid var(--border2)}
+td{padding:6px 9px;border-bottom:1px solid var(--border);color:var(--txt2);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td:first-child{color:var(--txt);font-weight:500}
+.hl{border-left:3px solid var(--dg);background:var(--dgl);border-radius:0 8px 8px 0;padding:9px 13px;margin:9px 0 12px;font-size:12.5px;color:var(--dgt)}
+.hl strong{font-weight:500}
+.warn{border-left:3px solid var(--amber);background:var(--amberl);border-radius:0 8px 8px 0;padding:9px 13px;margin:9px 0 12px;font-size:12.5px;color:var(--amber)}
+.info{border-left:3px solid var(--teal);background:var(--teall);border-radius:0 8px 8px 0;padding:9px 13px;margin:9px 0 12px;font-size:12.5px;color:var(--teal)}
+/* why hero */
+.why-hero{background:linear-gradient(135deg,var(--dgl),#e8d5f5);border:1px solid #c9a0e8;border-radius:12px;padding:18px 22px;margin-bottom:18px}
+.why-title{font-size:16px;font-weight:700;color:var(--dg);margin-bottom:6px}
+.why-sub{font-size:13px;color:var(--sub);line-height:1.7;margin-bottom:12px}
+.why-pillars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.why-pillar{background:rgba(255,255,255,0.7);border:1px solid #c9a0e8;border-radius:8px;padding:9px 11px}
+.why-pillar-t{font-size:10.5px;font-weight:700;color:var(--dg);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.05em}
+.why-pillar-b{font-size:11px;color:var(--sub);line-height:1.5}
+/* tree */
+.tl{display:flex;align-items:baseline;margin-bottom:4px}
+.ti{color:#888;white-space:pre;font-size:11px;flex-shrink:0;font-family:var(--mono)}
+.tn{font-size:11px;font-family:var(--mono)}
+.tn.root{font-weight:700;color:var(--txt)}.tn.folder{color:var(--dg)}.tn.file{color:var(--txt2)}.tn.git{color:var(--coral);font-weight:500}.tn.ws{color:var(--teal)}.tn.ig{color:var(--amber);font-weight:500}
+.tnote{font-size:10px;color:var(--txt3);margin-left:6px}
+/* approach */
+.apg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 16px}
+.apb{border:1px solid var(--border2);border-radius:10px;overflow:hidden}
+.apl{padding:7px 13px;font-size:11.5px;font-weight:500}
+.apl.a{background:var(--amberl);color:var(--amber);border-bottom:1px solid #FAC775}
+.apl.b{background:var(--greenl);color:var(--green);border-bottom:1px solid #C0DD97}
+.apb-body{padding:12px 14px}
+/* tabs */
+.md-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.md-tab{padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--bg2);color:var(--txt2);font-family:var(--mono);transition:all 0.12s}
+.md-tab.active{background:var(--dgl);color:var(--dgt);border-color:var(--dg)}
+.md-content{display:none}.md-content.active{display:block}
+.etabs{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0 0}
+.etab{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--bg2);color:var(--txt2);font-family:var(--mono);transition:all 0.12s}
+.etab.active{background:var(--dgl);color:var(--dgt);border-color:var(--dg)}
+.econtent{display:none}.econtent.active{display:block}
+/* badges */
+.b-static{display:inline-block;font-size:9.5px;font-weight:500;padding:1px 6px;border-radius:10px;background:var(--bg2);color:var(--txt3);border:1px solid var(--border2);font-family:var(--mono);white-space:nowrap}
+.b-semi{display:inline-block;font-size:9.5px;font-weight:500;padding:1px 6px;border-radius:10px;background:var(--amberl);color:var(--amber);border:1px solid #FAC775;font-family:var(--mono);white-space:nowrap}
+.b-dyn{display:inline-block;font-size:9.5px;font-weight:500;padding:1px 6px;border-radius:10px;background:var(--dgl);color:var(--dgt);border:1px solid #c9a0e8;font-family:var(--mono);white-space:nowrap}
+/* file update cards */
+.fuc{border:1px solid var(--border);border-radius:9px;margin-bottom:9px;overflow:hidden}
+.fuc-h{display:flex;align-items:center;gap:9px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--bg2)}
+.fuc-name{font-size:11.5px;font-weight:500;color:var(--txt);font-family:var(--mono)}
+.fuc-b{padding:10px 12px}
+.mrow{display:flex;gap:7px;margin-bottom:6px;align-items:flex-start;font-size:12px;color:var(--txt2)}.mrow:last-child{margin-bottom:0}
+.mb{font-size:9.5px;font-weight:500;padding:2px 7px;border-radius:10px;font-family:var(--mono);flex-shrink:0;white-space:nowrap}
+.mb.manual{background:var(--bg3);color:var(--txt3)}.mb.ai{background:var(--dgl);color:var(--dgt)}.mb.hook{background:var(--teall);color:var(--teal)}.mb.sched{background:var(--greenl);color:var(--green)}
+/* ws boxes */
+.ws-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:10px 0}
+.ws-box{border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.ws-bh{padding:7px 11px;font-size:11px;font-weight:500;border-bottom:1px solid var(--border)}
+.ws-bh.bad{background:var(--corall);color:var(--coral)}.ws-bh.good{background:var(--greenl);color:var(--green)}.ws-bh.ai{background:var(--dgl);color:var(--dgt)}
+.ws-bb{padding:9px 11px;font-size:11.5px;color:var(--txt2);line-height:1.6}
+/* ide */
+.ide-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.ide-card{border:1px solid var(--border);border-radius:8px;padding:9px 11px}
+.ide-name{font-size:12px;font-weight:500;color:var(--txt);margin-bottom:3px}
+.ide-desc{font-size:11px;color:var(--txt2);line-height:1.5}
+.ide-ok{font-size:9.5px;padding:1px 6px;border-radius:10px;font-family:var(--mono);margin-top:5px;display:inline-block;background:var(--greenl);color:var(--green)}
+/* cap */
+.cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0 12px}
+.cap-card{border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.cap-ic{font-size:10px;font-weight:500;padding:2px 6px;border-radius:10px;font-family:var(--mono);margin-bottom:5px;display:inline-block}
+.cap-ic.q{background:var(--dgl);color:var(--dgt)}.cap-ic.s{background:var(--greenl);color:var(--green)}
+.cap-title{font-size:11.5px;font-weight:500;color:var(--sub);margin-bottom:3px}
+.cap-desc{font-size:11px;color:var(--txt2);line-height:1.5}
+/* option */
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 12px}
+.opt-box{border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.opt-h{padding:8px 12px;font-size:11.5px;font-weight:500;border-bottom:1px solid var(--border)}
+.opt-h.a{background:var(--greenl);color:var(--green)}.opt-h.b{background:var(--amberl);color:var(--amber)}
+.opt-body{padding:10px 12px;font-size:11.5px;color:var(--txt2);line-height:1.6}
+.opt-body p{font-size:11.5px;margin-bottom:5px}
+/* BYOE */
+.byoe-view{display:none}.byoe-view.active{display:block}
+.byoe-tabs{display:flex;border-bottom:1px solid var(--border2);margin-bottom:14px}
+.byoe-tab{padding:5px 14px;font-size:12px;font-weight:500;cursor:pointer;color:var(--txt2);border-bottom:2px solid transparent;transition:all 0.12s;margin-bottom:-1px}
+.byoe-tab:hover{color:var(--txt)}.byoe-tab.active{color:var(--dg);border-bottom-color:var(--dg)}
+.out-tabs{display:flex;gap:5px;margin-bottom:12px}
+.out-tab{padding:4px 12px;border-radius:20px;font-size:11.5px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--bg2);color:var(--txt2);transition:all 0.12s}
+.out-tab:hover{border-color:var(--dg);color:var(--dg)}.out-tab.active{background:var(--dgl);color:var(--dgt);border-color:var(--dg)}
+.out-content{display:none}.out-content.active{display:block}
+.prog{display:flex;gap:3px;margin-bottom:14px}
+.pd{flex:1;height:3px;border-radius:2px;background:#e0d8ed}
+.pd.done{background:var(--dg)}.pd.active{background:#9b59b6}
+.bq-w{display:none}.bq-w.active{display:block}
+.qnum{font-size:10px;color:var(--txt3);font-family:var(--mono);margin-bottom:3px}
+.qlabel{font-size:13px;font-weight:500;color:var(--txt);margin-bottom:5px;line-height:1.5}
+.qsub{font-size:11.5px;color:var(--txt2);margin-bottom:8px}
+.qopts{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
+.qopt{padding:4px 11px;border:1px solid var(--border2);border-radius:20px;font-size:11.5px;cursor:pointer;background:var(--bg2);color:var(--txt2);transition:all 0.12s;user-select:none}
+.qopt:hover{border-color:var(--dg);color:var(--dg)}.qopt.selected{background:var(--dgl);color:var(--dgt);border-color:var(--dg);font-weight:500}
+.ti-inp{width:100%;border:1px solid var(--border2);border-radius:8px;padding:7px 10px;font-family:'Roboto',sans-serif;font-size:13px;color:var(--txt);background:var(--bg);outline:none;height:35px}
+.ti-inp:focus{border-color:var(--dg)}
+.wiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.wbtn{padding:5px 14px;border-radius:8px;font-size:11.5px;font-weight:500;cursor:pointer;transition:all 0.12s;border:1px solid var(--border2);background:var(--bg2);color:var(--txt2)}
+.wbtn:hover{border-color:var(--dg);color:var(--dg)}.wbtn.wp{background:var(--dg);color:#fff;border-color:var(--dg)}.wbtn.wp:hover{background:var(--dgt)}.wbtn:disabled{opacity:0.4;cursor:not-allowed}
+.wresult{display:none}.wresult.active{display:block}
+.wrh{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:9px;flex-wrap:wrap}
+.wrh h2{margin:0 0 3px}
+.wra{display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap}
+.wsc{background:var(--bg2);border:1px solid var(--border);border-radius:9px;margin-bottom:9px;overflow:hidden}
+.wsc-h{padding:7px 12px;font-size:11px;font-weight:500;border-bottom:1px solid var(--border)}
+.wsc-h.b{background:var(--dgl);color:var(--dgt)}.wsc-h.g{background:var(--greenl);color:var(--green)}.wsc-h.a{background:var(--amberl);color:var(--amber)}.wsc-h.t{background:var(--teall);color:var(--teal)}.wsc-h.pp{background:var(--dgl);color:var(--dgt)}
+.wsc-body{padding:10px 12px}
+.wss{display:flex;gap:7px;margin-bottom:7px;align-items:flex-start}.wss:last-child{margin-bottom:0}
+.wss-n{width:16px;height:16px;border-radius:50%;background:var(--dg);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.wss-t{font-size:12px;font-weight:500;color:var(--sub);margin-bottom:1px}
+.wss-d{font-size:11.5px;color:var(--txt2);line-height:1.6}
+.cs-sec{background:var(--bg2);border:1px solid var(--border);border-radius:9px;margin-bottom:10px;overflow:hidden}
+.cs-h{padding:8px 12px;font-size:11px;font-weight:500;border-bottom:1px solid var(--border)}
+.cs-h.intro{background:var(--dgl);color:var(--dgt)}.cs-h.what{background:var(--greenl);color:var(--green)}.cs-h.how{background:var(--teall);color:var(--teal)}.cs-h.perm{background:var(--amberl);color:var(--amber)}.cs-h.commit{background:var(--teall);color:var(--teal)}
+.cs-body{padding:11px 14px;font-size:12.5px;color:var(--txt2);line-height:1.75}
+.cs-body p{margin-bottom:7px}.cs-body p:last-child{margin-bottom:0}
+.csr{display:flex;align-items:flex-start;gap:7px;margin-bottom:7px}.csr:last-child{margin-bottom:0}
+.csr-dot{width:5px;height:5px;border-radius:50%;background:var(--dg);flex-shrink:0;margin-top:7px}
+.csr-txt{font-size:12.5px;color:var(--txt2);line-height:1.7}.csr-txt strong{color:var(--txt);font-weight:500}.csr-txt a{color:var(--dg);text-decoration:none}
+.cpt{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:5px}
+.cpt th{text-align:left;padding:4px 8px;font-size:9px;font-weight:700;color:var(--dg);letter-spacing:0.06em;text-transform:uppercase;border-bottom:1px solid var(--border2)}
+.cpt td{padding:6px 8px;border-bottom:1px solid var(--border);color:var(--txt2);font-size:11.5px}.cpt tr:last-child td{border-bottom:none}.cpt td:first-child{font-weight:500;color:var(--txt)}
+.chip{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:10px;background:var(--bg3);color:var(--txt2);border:1px solid var(--border);font-family:var(--mono);margin:2px}
+.lib-empty{padding:20px;text-align:center;color:var(--txt3);font-size:13px;border:1px dashed var(--border2);border-radius:10px}
+.lib-item{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-bottom:7px}
+.lib-ih{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;margin-bottom:4px}
+.lib-name{font-size:12.5px;font-weight:500;color:var(--txt)}.lib-acts{display:flex;gap:3px;flex-shrink:0}.lib-meta{font-size:10px;color:var(--txt2);margin-bottom:3px}
+.ib{padding:2px 7px;border-radius:5px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--bg);color:var(--txt2);transition:all 0.12s}
+.ib:hover{border-color:var(--dg);color:var(--dg)}.ib.del:hover{border-color:var(--coral);color:var(--coral);background:var(--corall)}
+.sb{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:500;padding:2px 7px;border-radius:10px;font-family:var(--mono)}
+.sb.ok{background:var(--greenl);color:var(--green)}.sb.warn{background:var(--amberl);color:var(--amber)}
+/* file download cards */
+.fc{background:var(--bg3);border:1px solid var(--border);border-radius:8px;margin:6px 0 12px;overflow:hidden}
+.fc-h{display:flex;align-items:center;justify-content:space-between;padding:5px 10px;border-bottom:1px solid var(--border);background:var(--bg2)}
+.fc-name{font-family:var(--mono);font-size:10px;color:var(--txt2)}
+.fc-body{padding:9px 11px;font-family:var(--mono);font-size:10px;color:var(--txt);white-space:pre-wrap;line-height:1.7;max-height:200px;overflow-y:auto}
+.dl-btn{padding:2px 8px;border-radius:5px;font-size:10.5px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--bg);color:var(--txt2);font-family:var(--mono);text-decoration:none;display:inline-block;transition:all 0.12s}
+.dl-btn:hover{border-color:var(--dg);color:var(--dg)}
+.gen-docx-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;background:var(--dg);color:#fff;border:none;transition:all 0.12s;font-family:'Roboto',sans-serif}
+.gen-docx-btn:hover{background:var(--dgt)}.gen-docx-btn:disabled{opacity:0.5;cursor:not-allowed}
+.action-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:9px;margin-bottom:12px;flex-wrap:wrap}
+.ab-label{font-size:11.5px;color:var(--txt3);flex:1}
+.storage-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+/* notification */
+.notif{position:fixed;bottom:20px;right:20px;padding:10px 16px;border-radius:8px;font-size:12.5px;font-weight:500;color:#fff;background:var(--dg);box-shadow:0 4px 16px rgba(75,0,130,0.3);opacity:0;transform:translateY(8px);transition:all 0.25s;pointer-events:none;z-index:999}
+.notif.show{opacity:1;transform:translateY(0)}
+.notif.err{background:#c0392b}
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <span class="page-header-logo">DataGuild</span>
+    <span class="page-header-title">AI Collaboration Framework</span>
+    <span class="page-header-badge">v1.0 · 2025</span>
+  </div>
+
+  <div class="shell">
+    <nav class="sidebar">
+      <div class="nav-sec">Foundation</div>
+      <div class="nav-item active" onclick="show('intro')"><span class="nav-dot"></span>Introduction</div>
+      <div class="nav-item" onclick="show('tools')"><span class="nav-dot"></span>Tool ecosystem</div>
+      <div class="nav-sec">Setup</div>
+      <div class="nav-item" onclick="show('ides')"><span class="nav-dot"></span>IDEs & editors</div>
+      <div class="nav-item" onclick="show('repos')"><span class="nav-dot"></span>Repo structure</div>
+      <div class="nav-item" onclick="show('workspace')"><span class="nav-dot"></span>Workspace</div>
+      <div class="nav-item" onclick="show('mdfiles')"><span class="nav-dot"></span>Context MD files</div>
+      <div class="nav-item" onclick="show('dynamic')"><span class="nav-dot"></span>Static vs dynamic</div>
+      <div class="nav-item" onclick="show('permissions')"><span class="nav-dot"></span>Permissions</div>
+      <div class="nav-sec">Integrations</div>
+      <div class="nav-item" onclick="show('mcp')"><span class="nav-dot"></span>MCP servers</div>
+      <div class="nav-item" onclick="show('sf-mcp')"><span class="nav-dot"></span>Snowflake MCP setup</div>
+      <div class="nav-item" onclick="show('toolbox')"><span class="nav-dot"></span>Toolbox & proxies</div>
+      <div class="nav-item" onclick="show('apis')"><span class="nav-dot"></span>API integrations</div>
+      <div class="nav-item" onclick="show('ideext')"><span class="nav-dot"></span>IDE extensions</div>
+      <div class="nav-sec">Your setup</div>
+      <div class="nav-item" onclick="show('byoe')"><span class="nav-dot"></span>Build your own env</div>
+    </nav>
+    <main class="content" id="main-content">
+      <!-- sections injected by JS below -->
+    </main>
+  </div>
+</div>
+<div class="notif" id="notif"></div>
+
+<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// SECTION CONTENT
+// ═══════════════════════════════════════════════════════════════════
+const SECTIONS = {
+
+intro: `
+<div class="why-hero">
+  <div class="why-title">Why this framework exists</div>
+  <div class="why-sub">DataGuild uses AI not just to write code faster — but to build and maintain the customer's <strong>living project documentation</strong>. Every project produces a context repository that becomes the source of truth: it captures business context, pipeline decisions, data definitions, meeting summaries, stakeholder agreements, and everything that happens on the project.</div>
+  <div class="why-pillars">
+    <div class="why-pillar"><div class="why-pillar-t">Document everything</div><div class="why-pillar-b">Meeting outcomes, decisions, open questions, pipeline changes — captured in structured MD files from day one.</div></div>
+    <div class="why-pillar"><div class="why-pillar-t">Source of truth</div><div class="why-pillar-b">The context repo is the single authoritative reference for the project. Not Slack. Not email. Not memory.</div></div>
+    <div class="why-pillar"><div class="why-pillar-t">Maintained as we work</div><div class="why-pillar-b">Documentation updates as the project evolves — after meetings, after pipeline changes, after every AI session.</div></div>
+  </div>
+</div>
+<h1>AI Collaboration Framework</h1>
+<p class="lead">A living guide for setting up AI-assisted development environments across customer engagements — regardless of stack, access model, or tooling preferences.</p>
+<h2>Core principles</h2>
+<div class="step"><div class="step-num">1</div><div><div class="step-title">Prefer the customer's AI ecosystem first</div><p>If the customer uses Copilot, Cursor, or a corporate AI platform, integrate into that before introducing new tooling.</p></div></div>
+<div class="step"><div class="step-num">2</div><div><div class="step-title">Context repo is non-negotiable</div><p>Every project gets a dedicated context repository — the living documentation of current state, decisions, open questions, meeting summaries, and change log. This is the project's source of truth.</p></div></div>
+<div class="step"><div class="step-num">3</div><div><div class="step-title">Least-privilege access by default</div><p>Only request permissions needed for the current phase. Document what you have and why. Scale up explicitly.</p></div></div>
+<div class="step"><div class="step-num">4</div><div><div class="step-title">Integration approach follows the tool</div><p>Some tools speak MCP natively. Others are better via REST API. A few work best with a proxy like Toolbox.</p></div></div>
+<h2>Project kickoff checklist</h2>
+<div class="card"><div class="card-title">Step 1 — Discovery</div><p>Audit customer tools · Identify AI ecosystem · Request initial access · Clone or create pipeline repo · Initialise context repo · Document the data stack · Schedule project kickoff meeting</p></div>
+<div class="card"><div class="card-title">Step 2 — Setup</div><p>Configure IDE and workspace file · Connect integrations (MCP / API / extensions) · Populate <code>CONTEXT.md</code> with business questions and entity definitions · Confirm permission scope</p></div>
+<div class="card"><div class="card-title">Step 3 — Query history audit</div><p>Extract query history from the warehouse · Identify patterns from Tableau, Looker, Airflow, Rivery, Segment · Document findings · Link back to business questions</p></div>
+<div class="card"><div class="card-title">Step 4 — Ongoing documentation</div><p>After every meeting → meeting summary in context repo · After every decision → DECISIONS.md entry · After every pipeline change → CHANGELOG.md · After every AI session → ai-session.md</p></div>`,
+
+tools: `
+<h1>Tool ecosystem</h1>
+<p class="lead">The tools your team works with across customer engagements and how each connects to the AI layer.</p>
+<div class="tool-grid">
+  <div class="tool-card"><div class="tool-name">dbt</div><div class="tool-role">SQL transformation layer</div><div style="margin-top:5px"><span class="tag tag-green">MCP available</span><span class="tag tag-blue">CLI</span></div></div>
+  <div class="tool-card"><div class="tool-name">Rivery</div><div class="tool-role">ELT pipeline orchestration</div><div style="margin-top:5px"><span class="tag tag-blue">REST API</span></div></div>
+  <div class="tool-card"><div class="tool-name">Airflow</div><div class="tool-role">Workflow orchestration (DAGs)</div><div style="margin-top:5px"><span class="tag tag-green">MCP available</span><span class="tag tag-blue">REST API v2</span></div></div>
+  <div class="tool-card"><div class="tool-name">Segment</div><div class="tool-role">Customer data platform / CDP</div><div style="margin-top:5px"><span class="tag tag-blue">REST API</span></div></div>
+  <div class="tool-card"><div class="tool-name">Snowflake</div><div class="tool-role">Cloud data warehouse</div><div style="margin-top:5px"><span class="tag tag-dg">Native MCP Server</span></div></div>
+  <div class="tool-card"><div class="tool-name">BigQuery</div><div class="tool-role">Google cloud warehouse</div><div style="margin-top:5px"><span class="tag tag-green">MCP via Toolbox</span><span class="tag tag-blue">REST API</span></div></div>
+  <div class="tool-card"><div class="tool-name">Tableau</div><div class="tool-role">Business intelligence / viz</div><div style="margin-top:5px"><span class="tag tag-blue">REST API</span></div></div>
+  <div class="tool-card"><div class="tool-name">Jira</div><div class="tool-role">Project tracking</div><div style="margin-top:5px"><span class="tag tag-green">MCP available</span><span class="tag tag-blue">REST API</span></div></div>
+</div>
+<h2>Query history extraction</h2>
+<div class="hl"><strong>Mine query history before writing a single line of code.</strong> It reveals actual usage patterns and creates implicit lineage between ingestion tools and BI layer.</div>
+<h3>Snowflake</h3>
+<div class="cb">SELECT query_text, user_name, total_elapsed_time/1000 AS sec, start_time
+FROM snowflake.account_usage.query_history
+WHERE start_time >= DATEADD(day,-30,CURRENT_TIMESTAMP)
+  AND query_tag ILIKE '%tableau%'
+ORDER BY total_elapsed_time DESC LIMIT 200;</div>
+<h3>BigQuery</h3>
+<div class="cb">SELECT creation_time, user_email, query, total_bytes_processed
+FROM \`region-eu\`.INFORMATION_SCHEMA.JOBS_BY_PROJECT
+WHERE creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(),INTERVAL 30 DAY)
+  AND (user_email LIKE '%looker%' OR user_email LIKE '%composer%')
+ORDER BY total_bytes_processed DESC LIMIT 200;</div>`,
+
+ides: `
+<h1>IDEs & editors</h1>
+<div class="card"><div class="card-title">Scenario A — Customer has an AI ecosystem</div><p>Use their tooling (Copilot, Cursor, internal platform). Add the context repo as a workspace root. Request a developer seat.</p></div>
+<div class="card"><div class="card-title">Scenario B — No customer AI tooling</div><p>VS Code + Claude Code CLI. Configure MCP servers. Connect both repos as a multi-root workspace.</p></div>
+<div class="card"><div class="card-title">Scenario C — Mixed / legacy environment</div><p>Cursor — supports bring-your-own-model with Claude. Good for strict security environments.</p></div>
+<h2>Claude Code CLI</h2>
+<div class="cb">npm install -g @anthropic-ai/claude-code
+claude --workspace customer-context/customer-project.code-workspace</div>
+<h2>VS Code extensions</h2>
+<div class="tool-grid">
+  <div class="tool-card"><div class="tool-name">dbt Power User</div><div class="tool-role">Model nav, lineage, inline test results.</div></div>
+  <div class="tool-card"><div class="tool-name">Snowflake / BigQuery</div><div class="tool-role">Schema browser and inline query runner.</div></div>
+  <div class="tool-card"><div class="tool-name">GitLens</div><div class="tool-role">Inline blame and history for legacy pipeline code.</div></div>
+  <div class="tool-card"><div class="tool-name">SQLFluff</div><div class="tool-role">SQL linting and auto-format on save.</div></div>
+  <div class="tool-card"><div class="tool-name">Python / Pylance</div><div class="tool-role">Required for Airflow DAG files.</div></div>
+  <div class="tool-card"><div class="tool-name">Astro (Astronomer)</div><div class="tool-role">DAG-aware linting and local Airflow dev server.</div></div>
+</div>`,
+
+repos: `
+<h1>Repo structure</h1>
+<div class="apg">
+  <div class="apb"><div class="apl a">Approach A — monorepo</div><div class="apb-body">
+    <div class="tl"><span class="tn root">customer-project/</span><span class="tnote">← the git repo</span></div>
+    <div class="tl"><span class="ti">├── </span><span class="tn git">.git/</span></div>
+    <div class="tl"><span class="ti">├── </span><span class="tn folder">pipeline/</span></div>
+    <div class="tl"><span class="ti">│   ├── </span><span class="tn folder">dbt/</span></div>
+    <div class="tl"><span class="ti">│   └── </span><span class="tn folder">dags/</span></div>
+    <div class="tl"><span class="ti">└── </span><span class="tn folder">context/</span></div>
+    <div class="tl"><span class="ti">    ├── </span><span class="tn ig">.gitignore</span></div>
+    <div class="tl"><span class="ti">    └── </span><span class="tn file">CONTEXT.md</span></div>
+  </div></div>
+  <div class="apb"><div class="apl b">Approach B — two repos (default)</div><div class="apb-body">
+    <div class="tl"><span class="tn root">customer-project/</span><span class="tnote">← local folder only</span></div>
+    <div class="tl"><span class="ti">├── </span><span class="tn root">customer-pipeline/</span></div>
+    <div class="tl"><span class="ti">│   ├── </span><span class="tn git">.git/</span></div>
+    <div class="tl"><span class="ti">│   ├── </span><span class="tn folder">dbt/</span></div>
+    <div class="tl"><span class="ti">│   └── </span><span class="tn folder">dags/</span></div>
+    <div class="tl"><span class="ti">└── </span><span class="tn root">customer-context/</span></div>
+    <div class="tl"><span class="ti">    ├── </span><span class="tn git">.git/</span></div>
+    <div class="tl"><span class="ti">    ├── </span><span class="tn ig">.gitignore</span><span class="tnote">← day one</span></div>
+    <div class="tl"><span class="ti">    ├── </span><span class="tn ws">customer-project.code-workspace</span></div>
+    <div class="tl"><span class="ti">    └── </span><span class="tn file">CONTEXT.md</span></div>
+  </div></div>
+</div>
+<div class="hl"><strong>Default: Approach B.</strong> The context repo is DataGuild's asset and stays under your control.</div>
+<h2>.gitignore in the context repo — set up on day one</h2>
+<div class="cb"><span class="cc"># customer-context/.gitignore</span>
+exports/  *.csv  *.parquet  *.json  *.xlsx  *.tsv
+reports/  generated/  *.pdf  *.html
+scratch/  local/  tmp/  *.local.py  *.local.sh
+raw-sessions/  *.conversation.txt
+.env  .env.*  *.pem  *.key  service-account.json
+.DS_Store  Thumbs.db  .idea/</div>`,
+
+workspace: `
+<h1>Workspace</h1>
+<p class="lead">A workspace file tells your IDE to open multiple repos simultaneously as a single project — so you and the AI see all project files in one place.</p>
+<div class="ws-row">
+  <div class="ws-box"><div class="ws-bh bad">Without workspace</div><div class="ws-bb">The AI only sees one folder. If you open the pipeline repo, it cannot see <code>CONTEXT.md</code>. Documentation and code are disconnected.</div></div>
+  <div class="ws-box"><div class="ws-bh good">With workspace</div><div class="ws-bb">Both repos load as named roots. One sidebar, one search, one shared context. The AI can read <code>DECISIONS.md</code> while editing a dbt model.</div></div>
+  <div class="ws-box"><div class="ws-bh ai">What the AI sees</div><div class="ws-bb">Claude Code, Cursor, and Copilot all respect the workspace — they index all roots and cross-reference documentation while writing pipeline code.</div></div>
+</div>
+<div class="ide-grid">
+  <div class="ide-card"><div class="ide-name">VS Code</div><div class="ide-desc">Full native support. Open the <code>.code-workspace</code> file directly.</div><div class="ide-ok">Full support</div></div>
+  <div class="ide-card"><div class="ide-name">Cursor</div><div class="ide-desc">Built on VS Code — fully compatible. Works identically.</div><div class="ide-ok">Full support</div></div>
+  <div class="ide-card"><div class="ide-name">Claude Code CLI</div><div class="ide-desc"><code>claude --workspace …</code> — indexes all listed folders.</div><div class="ide-ok">Full support</div></div>
+</div>
+<div class="hl"><strong>The workspace file lives in the context repo</strong> and is committed to git. Every team member gets it on <code>git clone</code>.</div>
+<h2>Workspace examples</h2>
+<div class="etabs">
+  <div class="etab active" onclick="showE('ews-sf')">Snowflake + dbt</div>
+  <div class="etab" onclick="showE('ews-bq')">BigQuery</div>
+  <div class="etab" onclick="showE('ews-af')">Airflow stack</div>
+  <div class="etab" onclick="showE('ews-multi')">Multiple repos</div>
+</div>
+<div id="ews-sf" class="econtent active"><div class="cb">{
+  <span class="ck">"folders"</span>: [
+    { <span class="ck">"name"</span>: <span class="cs">"Pipeline"</span>, <span class="ck">"path"</span>: <span class="cs">"../customer-pipeline"</span> },
+    { <span class="ck">"name"</span>: <span class="cs">"Context"</span>,  <span class="ck">"path"</span>: <span class="cs">"."</span> }
+  ],
+  <span class="ck">"settings"</span>: {
+    <span class="ck">"dbt.projectPath"</span>:     <span class="cs">"../customer-pipeline/dbt"</span>,
+    <span class="ck">"snowflake.role"</span>:      <span class="cs">"DATAGUILD_MCP_ROLE"</span>,
+    <span class="ck">"snowflake.warehouse"</span>: <span class="cs">"DATAGUILD_WH"</span>,
+    <span class="ck">"sqlfluff.dialect"</span>:    <span class="cs">"snowflake"</span>,
+    <span class="ck">"editor.formatOnSave"</span>: <span class="cg">true</span>
+  }
+}</div></div>
+<div id="ews-bq" class="econtent"><div class="cb">{
+  <span class="ck">"folders"</span>: [
+    { <span class="ck">"name"</span>: <span class="cs">"Pipeline"</span>, <span class="ck">"path"</span>: <span class="cs">"../customer-pipeline"</span> },
+    { <span class="ck">"name"</span>: <span class="cs">"Context"</span>,  <span class="ck">"path"</span>: <span class="cs">"."</span> }
+  ],
+  <span class="ck">"settings"</span>: {
+    <span class="ck">"dbt.projectPath"</span>:     <span class="cs">"../customer-pipeline/dbt"</span>,
+    <span class="ck">"sqlfluff.dialect"</span>:    <span class="cs">"bigquery"</span>,
+    <span class="ck">"editor.formatOnSave"</span>: <span class="cg">true</span>
+  }
+}</div></div>
+<div id="ews-af" class="econtent"><div class="cb">{
+  <span class="ck">"folders"</span>: [
+    { <span class="ck">"name"</span>: <span class="cs">"Pipeline"</span>, <span class="ck">"path"</span>: <span class="cs">"../customer-pipeline"</span> },
+    { <span class="ck">"name"</span>: <span class="cs">"Context"</span>,  <span class="ck">"path"</span>: <span class="cs">"."</span> }
+  ],
+  <span class="ck">"settings"</span>: {
+    <span class="ck">"python.defaultInterpreterPath"</span>: <span class="cs">"~/.venv/airflow/bin/python"</span>,
+    <span class="ck">"sqlfluff.dialect"</span>:             <span class="cs">"snowflake"</span>,
+    <span class="ck">"editor.formatOnSave"</span>:          <span class="cg">true</span>
+  }
+}</div></div>
+<div id="ews-multi" class="econtent"><div class="cb">{
+  <span class="ck">"folders"</span>: [
+    { <span class="ck">"name"</span>: <span class="cs">"dbt"</span>,       <span class="ck">"path"</span>: <span class="cs">"../customer-dbt"</span> },
+    { <span class="ck">"name"</span>: <span class="cs">"Airflow"</span>,   <span class="ck">"path"</span>: <span class="cs">"../customer-airflow"</span> },
+    { <span class="ck">"name"</span>: <span class="cs">"Ingestion"</span>, <span class="ck">"path"</span>: <span class="cs">"../customer-ingestion"</span> },
+    { <span class="ck">"name"</span>: <span class="cs">"Context"</span>,   <span class="ck">"path"</span>: <span class="cs">"."</span> }
+  ]
+}</div></div>
+<div class="info"><strong>Rule:</strong> project settings → workspace file. Personal settings (credentials, theme) → personal user settings, never committed.</div>`,
+
+mdfiles: `
+<h1>Context MD files</h1>
+<p class="lead">Every file in the context repo serves a specific purpose. Together they form the project's living documentation. Click a file to see its template.</p>
+<div class="md-tabs">
+  <div class="md-tab active" onclick="showMd('ctx')">CONTEXT.md</div>
+  <div class="md-tab" onclick="showMd('dec')">DECISIONS.md</div>
+  <div class="md-tab" onclick="showMd('chg')">CHANGELOG.md</div>
+  <div class="md-tab" onclick="showMd('oq')">OPEN_QUESTIONS.md</div>
+  <div class="md-tab" onclick="showMd('cmap')">connection-map.md</div>
+  <div class="md-tab" onclick="showMd('acc')">permissions-granted.md</div>
+  <div class="md-tab" onclick="showMd('ses')">ai-session.md</div>
+  <div class="md-tab" onclick="showMd('prm')">system-prompt.md</div>
+  <div class="md-tab" onclick="showMd('qry')">top-tables.md</div>
+</div>
+<div id="md-ctx" class="md-content active"><div class="cb"># [Customer] — Project context
+_Last updated: YYYY-MM-DD · Phase: Discovery / Build / Stabilise_
+
+## Purpose
+This is the living documentation of the [project] project. It is the source
+of truth for business context, decisions, pipeline changes, and everything
+that happens on the project.
+
+## Data stack
+| Layer       | Tool                    | Version / Account   |
+|-------------|-------------------------|---------------------|
+| Warehouse   | Snowflake / BigQuery    | account: xxx        |
+| Transform   | dbt Core / dbt Cloud    | v1.8                |
+| Orchestrate | Airflow / Rivery        | env: prod           |
+| Ingestion   | Rivery / Segment        | workspace: xxx      |
+| BI          | Tableau / Looker Studio | server: xxx         |
+
+## Current focus
+[One paragraph — what is the team actively working on]
+
+## Key tables & naming conventions
+- Raw: \`RAW_{SOURCE}_{ENTITY}\` · Staging: \`STG_{SOURCE}_{ENTITY}\`
+- Marts: \`{DOMAIN}_{ENTITY}\`
+
+## AI context notes
+[Gotchas, legacy decisions, misleading field names]</div></div>
+<div id="md-dec" class="md-content"><div class="cb">---
+**ID**: DEC-001 · **Date**: YYYY-MM-DD · **Status**: Accepted · **By**: [Name]
+
+### Decision
+[One sentence: what was decided]
+
+### Context & options considered
+[Why this was needed, what alternatives were rejected]
+
+### Rationale & consequences
+[Why this option, and what trade-offs are accepted]
+---</div></div>
+<div id="md-chg" class="md-content"><div class="cb"># Changelog
+Types: SCHEMA · PIPELINE · MODEL · CONFIG · ACCESS · FIX · DEPRECATION · MEETING
+
+## 2025-06-15
+- [MEETING] Kickoff with data team — agreed on incremental strategy
+- [MODEL] stg_rivery_orders — Added \`discount_pct\` column
+- [PIPELINE] Airflow DAG \`daily_dbt_run\` — added retry logic (3 attempts)
+- [ACCESS] dataguild-dev granted write on DEV schema</div></div>
+<div id="md-oq" class="md-content"><div class="cb">---
+**ID**: Q-001 · **Opened**: YYYY-MM-DD · **Status**: Open / Answered
+**Owner**: [Name] · **Urgency**: High / Medium / Low
+
+### Question + why it matters
+[The specific question and what is blocked until answered]
+
+### Answer
+_Answered YYYY-MM-DD by [Name]_ — [answer]
+---</div></div>
+<div id="md-cmap" class="md-content"><div class="cb"># Connection map — _Last updated: YYYY-MM-DD_
+
+## Data flow
+Salesforce ──→ Airflow ──→ Rivery ──→ RAW_RIVERY ──→ MARTS ──→ Tableau
+Web events ─────────────→ Segment──→ SEGMENT    ────────────→ Looker
+
+## Service accounts
+| Account       | Tool      | Permissions                |
+|---------------|-----------|----------------------------|
+| dataguild-dev | Snowflake | Read: RAW,STG · Write: DEV |</div></div>
+<div id="md-acc" class="md-content"><div class="cb"># Permissions granted — _Last updated: YYYY-MM-DD_
+
+| Tool      | Account       | Scope        | Granted by    | Date       |
+|-----------|---------------|--------------|---------------|------------|
+| Snowflake | dataguild-dev | Read RAW,STG | @customer-adm | 2025-05-28 |
+
+## AI data policy
+**Decision**: Anonymised sample data only may be sent to Claude API.
+**Confirmed by**: [Name] on [Date]</div></div>
+<div id="md-ses" class="md-content"><div class="cb"># AI session — YYYY-MM-DD
+
+## Goal
+[One sentence: what was this session trying to achieve]
+
+## Context provided
+- Files opened: [list]  |  CONTEXT.md version: [date]
+- MCP servers active: snowflake-read, dbt, airflow, jira
+
+## Artefacts
+| File                  | Status         | Commit  |
+|-----------------------|----------------|---------|
+| dbt/marts/sales.sql   | Accepted as-is | abc1234 |
+
+## Human review: @name · YYYY-MM-DD · Accepted / Modified / Rejected</div></div>
+<div id="md-prm" class="md-content"><div class="cb"># System prompt — customer-project  _v: YYYY-MM-DD_
+
+You are working on a data engineering project for [Customer].
+
+Your primary mission is to help build and maintain the project's living
+documentation — the source of truth for this engagement.
+
+## Stack
+- Warehouse: Snowflake (xy12345.eu-west-1)
+- Transform: dbt Core 1.8 — ./customer-pipeline/dbt/
+- BI: Tableau Cloud + Looker Studio
+
+## Rules
+- Raw: \`RAW_{SOURCE}_{ENTITY}\` — never modify directly
+- Marts: \`{DOMAIN}_{ENTITY}\` — business logic lives here
+- Always use incremental for fact tables (DEC-001)
+- Never SELECT * in production models</div></div>
+<div id="md-qry" class="md-content"><div class="cb"># Top tables — query history audit
+_Extracted: YYYY-MM-DD · Snowflake query_history · 30-day window_
+
+| Rank | Table               | Queries | Avg dur | Users             |
+|------|---------------------|---------|---------|-------------------|
+| 1    | MARTS.SALES_ORDERS  | 1,842   | 4.2s    | Tableau, dbt      |
+| 2    | MARTS.SUBSCRIPTIONS | 1,204   | 2.1s    | Looker Studio     |
+
+## Observations
+- SEGMENT.PAGE_VIEWED queried directly by Tableau — no dbt model → Q #4</div></div>`,
+
+dynamic: `
+<h1>Context MD — static vs dynamic</h1>
+<div class="fuc"><div class="fuc-h"><span class="b-dyn">dynamic</span><span class="fuc-name">CHANGELOG.md</span></div><div class="fuc-b">
+  <div class="mrow"><span class="mb hook">git hook</span><span>A <code>post-commit</code> hook appended after every commit. Use <code>husky</code> to share the hook.</span></div>
+  <div class="mrow"><span class="mb ai">AI-drafted</span><span><em>"Draft a CHANGELOG entry for what we changed today."</em></span></div>
+  <div class="mrow"><span class="mb manual">manual</span><span>After every meeting: add a <code>[MEETING]</code> entry with outcomes and decisions.</span></div>
+</div></div>
+<div class="fuc"><div class="fuc-h"><span class="b-dyn">dynamic</span><span class="fuc-name">OPEN_QUESTIONS.md</span></div><div class="fuc-b">
+  <div class="mrow"><span class="mb manual">manual</span><span>Add the moment a blocker is discovered. Close with the answer when resolved.</span></div>
+  <div class="mrow"><span class="mb ai">AI-drafted</span><span><em>"Flag any open questions from what we worked on today."</em></span></div>
+</div></div>
+<div class="fuc"><div class="fuc-h"><span class="b-dyn">dynamic</span><span class="fuc-name">ai-session.md</span></div><div class="fuc-b">
+  <div class="mrow"><span class="mb ai">AI-drafted</span><span>Created at the end of every significant AI session. Human reviews before committing.</span></div>
+</div></div>
+<div class="fuc"><div class="fuc-h"><span class="b-semi">semi-dynamic</span><span class="fuc-name">CONTEXT.md</span></div><div class="fuc-b">
+  <div class="mrow"><span class="mb ai">AI-drafted</span><span>Updated at phase transitions. Claude drafts; human reviews.</span></div>
+  <div class="mrow"><span class="mb manual">manual</span><span>Also updated when naming conventions or focus shifts mid-project.</span></div>
+</div></div>
+<div class="fuc"><div class="fuc-h"><span class="b-semi">semi-dynamic</span><span class="fuc-name">permissions-granted.md</span></div><div class="fuc-b">
+  <div class="mrow"><span class="mb manual">manual</span><span>Updated every time a new permission is granted. Done immediately — not retrospectively.</span></div>
+</div></div>
+<div class="fuc"><div class="fuc-h"><span class="b-semi">semi-dynamic</span><span class="fuc-name">system-prompt.md</span></div><div class="fuc-b">
+  <div class="mrow"><span class="mb manual">manual</span><span>Updated when naming conventions or stack components change.</span></div>
+</div></div>
+<div class="fuc"><div class="fuc-h"><span class="b-semi">semi-dynamic</span><span class="fuc-name">top-tables.md</span></div><div class="fuc-b">
+  <div class="mrow"><span class="mb sched">scheduled script</span><span>Re-run the query history SQL monthly or after a major pipeline change.</span></div>
+</div></div>
+<div class="fuc"><div class="fuc-h"><span class="b-static">static</span><span class="fuc-name">DECISIONS.md</span></div><div class="fuc-b">
+  <div class="mrow"><span class="mb manual">manual</span><span>Written once per decision. Append-only — past entries are never edited.</span></div>
+</div></div>
+<div class="fuc"><div class="fuc-h"><span class="b-static">static</span><span class="fuc-name">connection-map.md</span></div><div class="fuc-b">
+  <div class="mrow"><span class="mb manual">manual</span><span>Written once during discovery. Updated only when a connection actually changes.</span></div>
+</div></div>
+<div class="hl"><strong>End-of-session habit (5 min):</strong> Change happened? → CHANGELOG. Meeting happened? → [MEETING] entry. Unanswered questions? → OPEN_QUESTIONS. AI session? → ai-session.md.</div>`,
+
+permissions: `
+<h1>Permissions</h1>
+<h2>Phase 1 — Discovery (read-only)</h2>
+<div class="tw"><table>
+  <thead><tr><th>Tool</th><th>Permission needed</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Snowflake</td><td>Read on source schemas + IMPORTED PRIVILEGES on SNOWFLAKE DB</td><td>Schema introspection, query history</td></tr>
+    <tr><td>BigQuery</td><td>resourceViewer + jobUser + dataViewer (project level)</td><td>Query history, schema browse</td></tr>
+    <tr><td>dbt Cloud</td><td>Developer seat or read-only API token</td><td>View models, lineage, run history</td></tr>
+    <tr><td>Airflow</td><td>Viewer role + API read access</td><td>List DAGs, read run history</td></tr>
+    <tr><td>Rivery</td><td>Viewer role + API read key</td><td>Inspect pipelines</td></tr>
+    <tr><td>Segment</td><td>Read access to sources and tracking plan</td><td>Understand event schema</td></tr>
+    <tr><td>Tableau / BI</td><td>Viewer access</td><td>Understand current BI layer</td></tr>
+    <tr><td>Jira</td><td>Project viewer</td><td>Context on open issues</td></tr>
+  </tbody>
+</table></div>
+<h2>BigQuery — IAM roles for query history</h2>
+<div class="warn"><strong>Project-level roles required.</strong> INFORMATION_SCHEMA.JOBS_BY_PROJECT needs project-level IAM, not dataset-level.</div>
+<div class="tw"><table>
+  <thead><tr><th>IAM role</th><th>Why needed</th><th>Scope</th></tr></thead>
+  <tbody>
+    <tr><td><code>roles/bigquery.resourceViewer</code></td><td>Access to INFORMATION_SCHEMA.JOBS_BY_PROJECT</td><td>Project level</td></tr>
+    <tr><td><code>roles/bigquery.jobUser</code></td><td>Permission to run the audit queries</td><td>Project level</td></tr>
+    <tr><td><code>roles/bigquery.dataViewer</code></td><td>Read access to dataset schemas</td><td>Per dataset</td></tr>
+  </tbody>
+</table></div>
+<h2>Phase 2 — Build (write-enabled)</h2>
+<div class="tw"><table>
+  <thead><tr><th>Tool</th><th>Permission needed</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Snowflake</td><td>All privileges on DATAGUILD_OUTPUT schema</td><td>Isolated output schema</td></tr>
+    <tr><td>BigQuery</td><td>Data Editor on designated output dataset</td><td>Separate from prod</td></tr>
+    <tr><td>Airflow</td><td>Editor role — dev/staging only</td><td>Never trigger prod DAGs directly</td></tr>
+    <tr><td>Rivery</td><td>Editor role — dev workspace only</td><td></td></tr>
+    <tr><td>Segment</td><td>Source write (if adding new tracking)</td><td>Scope to specific sources only</td></tr>
+  </tbody>
+</table></div>
+<div class="card"><div class="card-title">Security rules</div><p>Never commit credentials · Named service accounts only · Clarify AI data policy before first session · Document every grant in <code>permissions-granted.md</code></p></div>`,
+
+mcp: `
+<h1>MCP servers</h1>
+<div class="tw"><table>
+  <thead><tr><th>Tool</th><th>Integration</th><th>Capabilities</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Snowflake</td><td>Native <code>CREATE MCP SERVER</code></td><td>Schema browse, SQL, query history</td><td><span class="tag tag-green">Stable</span></td></tr>
+    <tr><td>dbt</td><td><code>dbt-mcp</code> (uvx)</td><td>Run models, lineage, tests, docs</td><td><span class="tag tag-green">Stable</span></td></tr>
+    <tr><td>Airflow</td><td><code>airflow-mcp</code> (npx)</td><td>List DAGs, run status, task logs</td><td><span class="tag tag-green">Stable</span></td></tr>
+    <tr><td>BigQuery</td><td>MCP Toolbox for Databases</td><td>SQL execution, schema browse</td><td><span class="tag tag-amber">Via proxy</span></td></tr>
+    <tr><td>Jira</td><td><code>atlassian-mcp</code> (npx)</td><td>Read/create issues, sprints</td><td><span class="tag tag-green">Stable</span></td></tr>
+    <tr><td>GitHub</td><td><code>github-mcp</code> (npx)</td><td>PRs, issues, files, branches</td><td><span class="tag tag-green">Stable</span></td></tr>
+    <tr><td>Segment</td><td>Custom REST wrapper</td><td>Read sources, tracking plan</td><td><span class="tag tag-coral">Build required</span></td></tr>
+    <tr><td>Rivery</td><td>Custom REST wrapper</td><td>List and inspect rivers</td><td><span class="tag tag-coral">Build required</span></td></tr>
+  </tbody>
+</table></div>
+<h2>MCP config file</h2>
+<div class="cb"><span class="cc">// customer-pipeline/.mcp/config.json — no secrets inside</span>
+{
+  <span class="ck">"mcpServers"</span>: {
+    <span class="ck">"snowflake-read"</span>: {
+      <span class="ck">"transport"</span>: <span class="cs">"sse"</span>, <span class="ck">"url"</span>: <span class="cs">"\${SF_MCP_READ_URL}"</span>,
+      <span class="ck">"headers"</span>: { <span class="ck">"Authorization"</span>: <span class="cs">"Bearer \${SF_MCP_READ_PAT}"</span> }
+    },
+    <span class="ck">"dbt"</span>: { <span class="ck">"command"</span>: <span class="cs">"uvx"</span>, <span class="ck">"args"</span>: [<span class="cs">"dbt-mcp"</span>] },
+    <span class="ck">"airflow"</span>: { <span class="ck">"command"</span>: <span class="cs">"npx"</span>, <span class="ck">"args"</span>: [<span class="cs">"-y"</span>,<span class="cs">"@apache-airflow/mcp-server"</span>] },
+    <span class="ck">"jira"</span>: { <span class="ck">"command"</span>: <span class="cs">"npx"</span>, <span class="ck">"args"</span>: [<span class="cs">"-y"</span>,<span class="cs">"@atlassian/mcp-atlassian"</span>] }
+  }
+}</div>`,
+
+'sf-mcp': `
+<h1>Snowflake MCP setup</h1>
+<p class="lead">Four steps to connect Claude to your Snowflake environment — run once per customer engagement.</p>
+<div class="hl"><strong>What this gives you:</strong> Claude can browse the customer's existing schemas, run SELECT queries, and read query history. Read-only access is sufficient for almost all project work.</div>
+<h2>What Claude can do once connected</h2>
+<div class="cap-grid">
+  <div class="cap-card"><div class="cap-ic q">discovery</div><div class="cap-title">Browse schemas and tables</div><div class="cap-desc">List databases, schemas, tables, columns, data types. Understand the full structure.</div></div>
+  <div class="cap-card"><div class="cap-ic q">discovery</div><div class="cap-title">Read query history</div><div class="cap-desc">Find which tables BI tools actually use and how often via QUERY_HISTORY.</div></div>
+  <div class="cap-card"><div class="cap-ic s">build</div><div class="cap-title">Run SELECT queries</div><div class="cap-desc">Sample data, validate logic, test joins — no writes to the warehouse.</div></div>
+  <div class="cap-card"><div class="cap-ic s">build</div><div class="cap-title">Write dbt models and SQL</div><div class="cap-desc">Draft code in the IDE — pipeline tooling executes it, not Claude directly.</div></div>
+</div>
+<h2>Step 1 — Create role, user & warehouse</h2>
+<div class="cb"><span class="cc">-- ACCOUNTADMIN / SECURITYADMIN</span>
+CREATE ROLE IF NOT EXISTS DATAGUILD_MCP_ROLE;
+CREATE USER IF NOT EXISTS DATAGUILD_MCP_READ
+  PASSWORD='&lt;strong-password&gt;' DEFAULT_ROLE=DATAGUILD_MCP_ROLE
+  DEFAULT_WAREHOUSE=DATAGUILD_WH MUST_CHANGE_PASSWORD=FALSE;
+GRANT ROLE DATAGUILD_MCP_ROLE TO USER DATAGUILD_MCP_READ;
+<span class="cc">-- SYSADMIN</span>
+CREATE WAREHOUSE IF NOT EXISTS DATAGUILD_WH
+  WAREHOUSE_SIZE='X-SMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE;
+GRANT USAGE ON WAREHOUSE DATAGUILD_WH TO ROLE DATAGUILD_MCP_ROLE;</div>
+<h2>Step 2 — Grant read access to existing schemas</h2>
+<p>Replace <code>CUSTOMER_DB</code> and schema names with the actual database and schemas in this project.</p>
+<div class="cb">GRANT USAGE ON DATABASE CUSTOMER_DB TO ROLE DATAGUILD_MCP_ROLE;
+<span class="cc">-- Replace RAW / STAGING / MARTS with the actual schema names</span>
+GRANT USAGE  ON SCHEMA CUSTOMER_DB.RAW     TO ROLE DATAGUILD_MCP_ROLE;
+GRANT USAGE  ON SCHEMA CUSTOMER_DB.STAGING TO ROLE DATAGUILD_MCP_ROLE;
+GRANT USAGE  ON SCHEMA CUSTOMER_DB.MARTS   TO ROLE DATAGUILD_MCP_ROLE;
+GRANT SELECT ON ALL    TABLES IN SCHEMA CUSTOMER_DB.RAW     TO ROLE DATAGUILD_MCP_ROLE;
+GRANT SELECT ON ALL    TABLES IN SCHEMA CUSTOMER_DB.STAGING TO ROLE DATAGUILD_MCP_ROLE;
+GRANT SELECT ON ALL    TABLES IN SCHEMA CUSTOMER_DB.MARTS   TO ROLE DATAGUILD_MCP_ROLE;
+GRANT SELECT ON FUTURE TABLES IN SCHEMA CUSTOMER_DB.RAW     TO ROLE DATAGUILD_MCP_ROLE;
+GRANT SELECT ON FUTURE TABLES IN SCHEMA CUSTOMER_DB.STAGING TO ROLE DATAGUILD_MCP_ROLE;
+GRANT SELECT ON FUTURE TABLES IN SCHEMA CUSTOMER_DB.MARTS   TO ROLE DATAGUILD_MCP_ROLE;</div>
+<h2>Step 3 — Grant query history access</h2>
+<div class="cb"><span class="cc">-- ACCOUNTADMIN — covers QUERY_HISTORY and all scalar Cortex functions</span>
+GRANT IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE TO ROLE DATAGUILD_MCP_ROLE;</div>
+<h2>Step 4 — Create MCP Server and connect</h2>
+<div class="cb">CREATE OR REPLACE MCP SERVER CUSTOMER_DB.MARTS.DATAGUILD_READ
+  WAREHOUSE=DATAGUILD_WH TOOLS=(EXECUTE_SQL) ENABLED=TRUE;
+GRANT USAGE ON MCP SERVER CUSTOMER_DB.MARTS.DATAGUILD_READ TO ROLE DATAGUILD_MCP_ROLE;
+DESCRIBE MCP SERVER CUSTOMER_DB.MARTS.DATAGUILD_READ;
+<span class="cc">-- Admin → Users → DATAGUILD_MCP_READ → Generate Personal Access Token</span>
+<span class="cc">-- Add to .env: SF_MCP_READ_PAT=&lt;token&gt;  SF_MCP_READ_URL=&lt;endpoint&gt;</span></div>
+<h2>Adding Cortex capabilities</h2>
+<div class="opt-grid">
+  <div class="opt-box"><div class="opt-h a">Option A — Add to existing server</div><div class="opt-body"><p>Simplest. Use when Cortex is a regular part of the project.</p><div class="cb" style="margin:7px 0 0">ALTER MCP SERVER CUSTOMER_DB.MARTS.DATAGUILD_READ
+  SET TOOLS=(EXECUTE_SQL,CORTEX_COMPLETE,CORTEX_SENTIMENT);</div></div></div>
+  <div class="opt-box"><div class="opt-h b">Option B — Separate Cortex server</div><div class="opt-body"><p>Better for occasional use — keep disabled, enable per session to control cost.</p></div></div>
+</div>
+<div class="info"><strong>Writing outputs into Snowflake?</strong> Create a dedicated <code>DATAGUILD_OUTPUT</code> schema and grant write on that only. Keeps objects clearly separated from the customer's existing schemas.</div>`,
+
+toolbox: `
+<h1>Toolbox & proxies</h1>
+<p class="lead">Google's MCP Toolbox for Databases is the recommended bridge for BigQuery.</p>
+<div class="cb"><span class="cc"># tools.yaml — commit to pipeline repo</span>
+sources:
+  customer_bq:
+    kind: bigquery
+    project: your-project-id
+    location: EU
+tools:
+  run_query:
+    kind: bigquery-sql
+    source: customer_bq
+    parameters:
+      - name: query
+        type: string</div>
+<div class="cb">toolbox --config tools.yaml --port 5000</div>
+<div class="info"><strong>Use Toolbox when</strong> the target is BigQuery. Skip it when a native MCP server exists.</div>`,
+
+apis: `
+<h1>API integrations</h1>
+<p class="lead">When no MCP server exists, the REST API is the fallback.</p>
+<h2>Airflow REST API v2</h2>
+<div class="cb">https://{airflow-host}/api/v1/  ·  Authorization: Basic {base64(user:password)}
+GET  /dags · GET /dags/{id}/tasks · POST /dags/{id}/dagRuns</div>
+<h2>Rivery</h2>
+<div class="cb">https://api.rivery.io/v2/  ·  Authorization: Bearer {RIVERY_TOKEN}
+GET  /rivers · POST /rivers/{id}/run</div>
+<h2>Segment</h2>
+<div class="cb">https://api.segmentapis.com/  ·  Authorization: Bearer {SEGMENT_TOKEN}
+GET  /sources · GET /tracking-plans</div>
+<h2>Tableau</h2>
+<div class="cb">https://prod-{region}.online.tableau.com/api/3.20/
+POST /auth/signin · GET /sites/{id}/workbooks</div>
+<h2>dbt Cloud</h2>
+<div class="cb">https://cloud.getdbt.com/api/v2/  ·  Authorization: Token {DBT_TOKEN}
+GET  /accounts/{id}/jobs/ · POST /accounts/{id}/jobs/{id}/run</div>
+<h2>Credentials template</h2>
+<div class="cb"><span class="cc"># .env — gitignored, never commit</span>
+SF_MCP_READ_PAT=   SF_MCP_READ_URL=
+AIRFLOW_BASE_URL=  AIRFLOW_USERNAME=  AIRFLOW_PASSWORD=
+RIVERY_TOKEN=      SEGMENT_TOKEN=     DBT_TOKEN=
+JIRA_URL=          JIRA_TOKEN=        TABLEAU_PAT_NAME=  TABLEAU_PAT_SECRET=</div>`,
+
+ideext: `
+<h1>IDE extensions</h1>
+<p class="lead">Only install what the stack actually uses.</p>
+<div class="tool-grid">
+  <div class="tool-card"><div class="tool-name">dbt Power User</div><div class="tool-role">Model nav, column-level lineage, inline test results.</div></div>
+  <div class="tool-card"><div class="tool-name">Snowflake / BigQuery</div><div class="tool-role">Schema browser and inline query runner.</div></div>
+  <div class="tool-card"><div class="tool-name">GitLens</div><div class="tool-role">Inline blame and history for legacy pipeline code.</div></div>
+  <div class="tool-card"><div class="tool-name">SQLFluff</div><div class="tool-role">SQL linting and auto-format on save.</div></div>
+  <div class="tool-card"><div class="tool-name">Python / Pylance</div><div class="tool-role">Required for Airflow DAG files.</div></div>
+  <div class="tool-card"><div class="tool-name">Astro (Astronomer)</div><div class="tool-role">DAG-aware linting and local Airflow dev server.</div></div>
+</div>`,
+
+byoe: '' // generated dynamically
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// BYOE SECTION HTML
+// ═══════════════════════════════════════════════════════════════════
+SECTIONS.byoe = `
+<h1>Build your own environment</h1>
+<p class="lead">Answer 10 questions. Get a tailored technical guide with all config files ready to download, plus a customer-facing summary you can export as a Word document. Setups are saved locally in your browser.</p>
+<div class="storage-bar">
+  <div class="byoe-tabs">
+    <div class="byoe-tab active" onclick="swtab('wiz')">New setup</div>
+    <div class="byoe-tab" onclick="swtab('lib')">Saved setups <span id="sc" style="font-size:10px;font-family:var(--mono);margin-left:3px;color:var(--txt3)">(0)</span></div>
+  </div>
+  <span id="sto" class="sb ok">localStorage</span>
+</div>
+
+<div id="view-wiz" class="byoe-view active">
+  <div id="wizard">
+    <div class="prog" id="pg"></div>
+    <div class="bq-w active" id="q1"><div class="qnum">1/10</div><div class="qlabel">Which data warehouse does the customer use?</div><div class="qopts"><div class="qopt" onclick="sel(this,'wh','Snowflake')">Snowflake</div><div class="qopt" onclick="sel(this,'wh','BigQuery')">BigQuery</div><div class="qopt" onclick="sel(this,'wh','Redshift')">Redshift</div><div class="qopt" onclick="sel(this,'wh','Databricks')">Databricks</div><div class="qopt" onclick="sel(this,'wh','Other')">Other</div></div><div class="wiz-nav"><span></span><button class="wbtn wp" onclick="nxt(1,2)" id="b1" disabled>Next →</button></div></div>
+    <div class="bq-w" id="q2"><div class="qnum">2/10</div><div class="qlabel">Which transformation tool is in use?</div><div class="qopts"><div class="qopt" onclick="sel(this,'tf','dbt Core')">dbt Core</div><div class="qopt" onclick="sel(this,'tf','dbt Cloud')">dbt Cloud</div><div class="qopt" onclick="sel(this,'tf','Custom SQL')">Custom SQL</div><div class="qopt" onclick="sel(this,'tf','Spark / PySpark')">Spark / PySpark</div><div class="qopt" onclick="sel(this,'tf','None')">None</div></div><div class="wiz-nav"><button class="wbtn" onclick="prv(2,1)">← Back</button><button class="wbtn wp" onclick="nxt(2,3)" id="b2" disabled>Next →</button></div></div>
+    <div class="bq-w" id="q3"><div class="qnum">3/10</div><div class="qlabel">How are pipelines orchestrated?</div><div class="qopts"><div class="qopt" onclick="sel(this,'orch','Airflow (self-hosted)')">Airflow — self-hosted</div><div class="qopt" onclick="sel(this,'orch','Airflow (Astronomer)')">Airflow — Astronomer</div><div class="qopt" onclick="sel(this,'orch','Airflow (MWAA)')">Airflow — MWAA</div><div class="qopt" onclick="sel(this,'orch','Airflow (Cloud Composer)')">Airflow — Cloud Composer</div><div class="qopt" onclick="sel(this,'orch','Rivery')">Rivery</div><div class="qopt" onclick="sel(this,'orch','dbt Cloud jobs')">dbt Cloud jobs</div><div class="qopt" onclick="sel(this,'orch','Prefect')">Prefect</div><div class="qopt" onclick="sel(this,'orch','None / cron')">None / cron</div></div><div class="wiz-nav"><button class="wbtn" onclick="prv(3,2)">← Back</button><button class="wbtn wp" onclick="nxt(3,4)" id="b3" disabled>Next →</button></div></div>
+    <div class="bq-w" id="q4"><div class="qnum">4/10</div><div class="qlabel">Which ingestion tools are in use?</div><div class="qsub">Select all that apply.</div><div class="qopts"><div class="qopt multi" onclick="ms(this,'ing','Rivery')">Rivery</div><div class="qopt multi" onclick="ms(this,'ing','Segment')">Segment</div><div class="qopt multi" onclick="ms(this,'ing','Fivetran')">Fivetran</div><div class="qopt multi" onclick="ms(this,'ing','Stitch')">Stitch</div><div class="qopt multi" onclick="ms(this,'ing','Airbyte')">Airbyte</div><div class="qopt multi" onclick="ms(this,'ing','Custom scripts')">Custom scripts</div><div class="qopt multi" onclick="ms(this,'ing','None')">None</div></div><div class="wiz-nav"><button class="wbtn" onclick="prv(4,3)">← Back</button><button class="wbtn wp" onclick="nxt(4,5)" id="b4" disabled>Next →</button></div></div>
+    <div class="bq-w" id="q5"><div class="qnum">5/10</div><div class="qlabel">Which BI tools does the customer use?</div><div class="qsub">Select all that apply.</div><div class="qopts"><div class="qopt multi" onclick="ms(this,'bi','Tableau')">Tableau</div><div class="qopt multi" onclick="ms(this,'bi','Looker Studio')">Looker Studio</div><div class="qopt multi" onclick="ms(this,'bi','Power BI')">Power BI</div><div class="qopt multi" onclick="ms(this,'bi','Metabase')">Metabase</div><div class="qopt multi" onclick="ms(this,'bi','Redash')">Redash</div><div class="qopt multi" onclick="ms(this,'bi','None')">None</div></div><div class="wiz-nav"><button class="wbtn" onclick="prv(5,4)">← Back</button><button class="wbtn wp" onclick="nxt(5,6)" id="b5" disabled>Next →</button></div></div>
+    <div class="bq-w" id="q6"><div class="qnum">6/10</div><div class="qlabel">How is project work tracked?</div><div class="qopts"><div class="qopt" onclick="sel(this,'trk','Jira')">Jira</div><div class="qopt" onclick="sel(this,'trk','Linear')">Linear</div><div class="qopt" onclick="sel(this,'trk','GitHub Issues')">GitHub Issues</div><div class="qopt" onclick="sel(this,'trk','Notion')">Notion</div><div class="qopt" onclick="sel(this,'trk','None')">None</div></div><div class="wiz-nav"><button class="wbtn" onclick="prv(6,5)">← Back</button><button class="wbtn wp" onclick="nxt(6,7)" id="b6" disabled>Next →</button></div></div>
+    <div class="bq-w" id="q7"><div class="qnum">7/10</div><div class="qlabel">How is your team structured?</div><div class="qopts"><div class="qopt" onclick="sel(this,'team','Solo')">Solo</div><div class="qopt" onclick="sel(this,'team','Small (2–3)')">Small (2–3)</div><div class="qopt" onclick="sel(this,'team','Larger (4+)')">Larger (4+)</div><div class="qopt" onclick="sel(this,'team','Embedded')">Embedded with customer</div></div><div class="wiz-nav"><button class="wbtn" onclick="prv(7,6)">← Back</button><button class="wbtn wp" onclick="nxt(7,8)" id="b7" disabled>Next →</button></div></div>
+    <div class="bq-w" id="q8"><div class="qnum">8/10</div><div class="qlabel">Does the customer have an AI ecosystem you can use?</div><div class="qopts"><div class="qopt" onclick="sel(this,'ai','GitHub Copilot')">Yes — GitHub Copilot</div><div class="qopt" onclick="sel(this,'ai','Cursor')">Yes — Cursor</div><div class="qopt" onclick="sel(this,'ai','Internal platform')">Yes — internal platform</div><div class="qopt" onclick="sel(this,'ai','No — Claude + VS Code')">No — bring our own (Claude)</div><div class="qopt" onclick="sel(this,'ai','Unknown')">Unknown</div></div><div class="wiz-nav"><button class="wbtn" onclick="prv(8,7)">← Back</button><button class="wbtn wp" onclick="nxt(8,9)" id="b8" disabled>Next →</button></div></div>
+    <div class="bq-w" id="q9"><div class="qnum">9/10</div><div class="qlabel">What level of access does the customer grant?</div><div class="qopts"><div class="qopt" onclick="sel(this,'acc','Full')">Full — admin or broad service account</div><div class="qopt" onclick="sel(this,'acc','Standard')">Standard — read prod, write dev</div><div class="qopt" onclick="sel(this,'acc','Limited')">Limited — read-only, incremental</div><div class="qopt" onclick="sel(this,'acc','Restricted')">Restricted — IT-controlled</div></div><div class="wiz-nav"><button class="wbtn" onclick="prv(9,8)">← Back</button><button class="wbtn wp" onclick="nxt(9,10)" id="b9" disabled>Next →</button></div></div>
+    <div class="bq-w" id="q10"><div class="qnum">10/10</div><div class="qlabel">Give this setup a name.</div><div class="qsub">e.g. <code>customer-snowflake-airflow</code></div><input class="ti-inp" id="sname" type="text" placeholder="e.g. customer-snowflake-airflow" oninput="document.getElementById('b10').disabled=this.value.trim().length<2"/><div class="wiz-nav"><button class="wbtn" onclick="prv(10,9)">← Back</button><button class="wbtn wp" onclick="gen()" id="b10" disabled>Generate →</button></div></div>
+  </div>
+
+  <div id="res" class="wresult">
+    <div class="wrh">
+      <div><h2 id="rname"></h2><div id="rchips" style="margin-top:3px"></div></div>
+      <div class="wra"><button class="wbtn wp" onclick="saveit()" id="savebtn">Save to library</button><button class="wbtn" onclick="resetW()">← New setup</button></div>
+    </div>
+    <div id="sfb" style="display:none;margin-bottom:9px"></div>
+    <div class="out-tabs">
+      <div class="out-tab active" onclick="sout('tech')">Technical guide + files</div>
+      <div class="out-tab" onclick="sout('cust')">Customer summary</div>
+    </div>
+    <div id="out-tech" class="out-content active"><div id="rtech"></div></div>
+    <div id="out-cust" class="out-content">
+      <div class="action-bar">
+        <span class="ab-label">Generate a Word document (.docx) with the customer summary — downloads directly to your computer</span>
+        <button class="gen-docx-btn" id="docxbtn" onclick="genDocx()">Download .docx ↓</button>
+      </div>
+      <div id="rcust"></div>
+    </div>
+  </div>
+</div>
+
+<div id="view-lib" class="byoe-view">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px">
+    <div><h2 style="margin:0">Saved setups</h2><p style="margin:2px 0 0;font-size:12px">Saved in your browser's local storage. Available every time you open this file.</p></div>
+    <button class="wbtn wp" onclick="swtab('wiz');resetW()">+ New setup</button>
+  </div>
+  <div id="liblist"></div>
+</div>`;
+
+// ═══════════════════════════════════════════════════════════════════
+// NAVIGATION & RENDER
+// ═══════════════════════════════════════════════════════════════════
+const main = document.getElementById('main-content');
+
+function show(id) {
+  // render section on demand
+  let sec = document.getElementById('s-' + id);
+  if (!sec) {
+    sec = document.createElement('div');
+    sec.id = 's-' + id;
+    sec.className = 'section';
+    sec.innerHTML = SECTIONS[id] || '<p>Section coming soon.</p>';
+    main.appendChild(sec);
+    if (id === 'byoe') initByoe();
+  }
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  sec.classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// Render intro immediately
+{
+  const sec = document.createElement('div');
+  sec.id = 's-intro';
+  sec.className = 'section active';
+  sec.innerHTML = SECTIONS.intro;
+  main.appendChild(sec);
+}
+
+function showMd(id) {
+  document.querySelectorAll('.md-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.md-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('md-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function showE(id) {
+  document.querySelectorAll('.econtent').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.etab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// BYOE LOGIC
+// ═══════════════════════════════════════════════════════════════════
+let A = {}, MA = { ing: [], bi: [] };
+const T = 10;
+const LS_KEY = 'dg_byoe_setups';
+
+function initByoe() {
+  renderLib();
+  upProg(1);
+}
+
+function getAll() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; }
+}
+function saveAll(arr) {
+  localStorage.setItem(LS_KEY, JSON.stringify(arr));
+}
+
+function renderLib() {
+  const all = getAll().sort((a, b) => b.ts - a.ts);
+  const sc = document.getElementById('sc');
+  if (sc) sc.textContent = `(${all.length})`;
+  const el = document.getElementById('liblist');
+  if (!el) return;
+  if (!all.length) { el.innerHTML = `<div class="lib-empty">No saved setups yet. Complete the wizard to create your first one.</div>`; return; }
+  el.innerHTML = all.map(s => {
+    const tags = [s.a.wh, s.a.tf, s.a.orch, s.a.ing, s.a.bi].filter(v => v && !v.includes('None') && v !== 'Other');
+    const d = s.ts ? new Date(s.ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    return `<div class="lib-item"><div class="lib-ih"><div class="lib-name">${s.a.name}</div><div class="lib-acts"><button class="ib" onclick="editS('${s.a.name}')">Edit</button><button class="ib" onclick="viewS('${s.a.name}')">View</button><button class="ib del" onclick="delS('${s.a.name}')">Delete</button></div></div><div class="lib-meta">${s.a.team || ''} · ${s.a.acc || ''} · ${d}</div><div>${tags.map(v => `<span class="chip">${v}</span>`).join('')}</div></div>`;
+  }).join('');
+}
+
+function saveit() {
+  const nm = A.name; if (!nm) return;
+  const a = { ...A, ing: MA.ing.join(', ') || 'None', bi: MA.bi.join(', ') || 'None' };
+  const all = getAll().filter(s => s.a.name !== nm);
+  all.push({ a, ts: Date.now() });
+  saveAll(all);
+  document.getElementById('savebtn').textContent = 'Saved ✓';
+  document.getElementById('savebtn').disabled = true;
+  document.getElementById('sfb').style.display = 'block';
+  document.getElementById('sfb').innerHTML = `<div class="hl">Setup "<strong>${nm}</strong>" saved to your browser.</div>`;
+  renderLib();
+  notify('Setup saved ✓');
+}
+
+function delS(nm) {
+  saveAll(getAll().filter(s => s.a.name !== nm));
+  renderLib();
+}
+
+function editS(nm) {
+  const found = getAll().find(s => s.a.name === nm);
+  if (!found) return;
+  loadA(found.a);
+  swtab('wiz');
+  document.getElementById('wizard').style.display = 'block';
+  document.getElementById('res').classList.remove('active');
+  document.getElementById('savebtn').textContent = 'Update setup';
+  document.getElementById('savebtn').disabled = false;
+}
+
+function viewS(nm) {
+  const found = getAll().find(s => s.a.name === nm);
+  if (!found) return;
+  const a = found.a;
+  Object.assign(A, a);
+  MA.ing = a.ing ? a.ing.split(', ').filter(v => v && v !== 'None') : [];
+  MA.bi = a.bi ? a.bi.split(', ').filter(v => v && v !== 'None') : [];
+  showRes(a);
+  swtab('wiz');
+}
+
+function loadA(a) {
+  resetW(false);
+  Object.assign(A, a);
+  MA.ing = a.ing ? a.ing.split(', ').filter(v => v && v !== 'None') : [];
+  MA.bi = a.bi ? a.bi.split(', ').filter(v => v && v !== 'None') : [];
+  const qmap = { wh: 1, tf: 2, orch: 3, trk: 6, team: 7, ai: 8, acc: 9 };
+  Object.entries(qmap).forEach(([k, qn]) => {
+    if (!a[k]) return;
+    document.querySelectorAll(`#q${qn} .qopt:not(.multi)`).forEach(o => {
+      if (o.getAttribute('onclick') && o.getAttribute('onclick').includes(`'${a[k]}'`)) o.classList.add('selected');
+    });
+    const b = document.getElementById('b' + qn); if (b) b.disabled = false;
+  });
+  ['ing', 'bi'].forEach(k => {
+    const vals = MA[k], qn = k === 'ing' ? 4 : 5;
+    vals.forEach(v => {
+      document.querySelectorAll(`#q${qn} .qopt.multi`).forEach(o => {
+        if (o.getAttribute('onclick') && o.getAttribute('onclick').includes(`'${v}'`)) o.classList.add('selected');
+      });
+    });
+    const b = document.getElementById('b' + qn); if (b) b.disabled = vals.length === 0;
+  });
+  if (a.name) { document.getElementById('sname').value = a.name; const b = document.getElementById('b10'); if (b) b.disabled = false; }
+}
+
+function swtab(id) {
+  document.querySelectorAll('.byoe-view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.byoe-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  const tabs = document.querySelectorAll('.byoe-tab');
+  if (id === 'wiz') tabs[0].classList.add('active');
+  else { tabs[1].classList.add('active'); renderLib(); }
+}
+
+function sout(id) {
+  document.querySelectorAll('.out-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.out-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('out-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+function upProg(n) {
+  const pg = document.getElementById('pg'); if (!pg) return;
+  pg.innerHTML = '';
+  for (let i = 1; i <= T; i++) {
+    const d = document.createElement('div');
+    d.className = 'pd' + (i < n ? ' done' : i === n ? ' active' : '');
+    pg.appendChild(d);
+  }
+}
+
+function sel(el, k, v) {
+  el.closest('.qopts').querySelectorAll('.qopt:not(.multi)').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  A[k] = v;
+  const q = el.closest('.bq-w').id.replace('q', '');
+  const b = document.getElementById('b' + q); if (b) b.disabled = false;
+}
+
+function ms(el, k, v) {
+  el.classList.toggle('selected');
+  const arr = MA[k];
+  const i = arr.indexOf(v);
+  if (i >= 0) arr.splice(i, 1); else arr.push(v);
+  const q = el.closest('.bq-w').id.replace('q', '');
+  const b = document.getElementById('b' + q); if (b) b.disabled = arr.length === 0;
+}
+
+function nxt(f, t) { document.getElementById('q' + f).classList.remove('active'); document.getElementById('q' + t).classList.add('active'); upProg(t); }
+function prv(f, t) { document.getElementById('q' + f).classList.remove('active'); document.getElementById('q' + t).classList.add('active'); upProg(t); }
+
+function gen() {
+  const nm = document.getElementById('sname').value.trim();
+  A.name = nm; A.ing = MA.ing.join(', ') || 'None'; A.bi = MA.bi.join(', ') || 'None';
+  showRes(A);
+}
+
+function showRes(a) {
+  document.getElementById('wizard').style.display = 'none';
+  document.getElementById('res').classList.add('active');
+  document.getElementById('rname').textContent = 'Setup: ' + a.name;
+  const tags = [a.wh, a.tf, a.orch, a.ing, a.bi, a.trk].filter(v => v && !v.includes('None') && v !== 'Other');
+  document.getElementById('rchips').innerHTML = tags.map(v => `<span class="chip">${v}</span>`).join('');
+  document.getElementById('sfb').style.display = 'none';
+  document.getElementById('savebtn').textContent = 'Save to library';
+  document.getElementById('savebtn').disabled = false;
+  document.getElementById('rtech').innerHTML = buildTech(a);
+  document.getElementById('rcust').innerHTML = buildCust(a);
+  document.querySelectorAll('.out-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.out-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('out-tech').classList.add('active');
+  document.querySelectorAll('.out-tab')[0].classList.add('active');
+}
+
+function flags(a) {
+  const ing = a.ing || '', bi = a.bi || '', orch = a.orch || '';
+  return {
+    isSF: a.wh === 'Snowflake', isBQ: a.wh === 'BigQuery',
+    isDbt: a.tf && a.tf.includes('dbt'), isDbtCloud: a.tf === 'dbt Cloud',
+    isAF: orch.toLowerCase().includes('airflow'),
+    isRiv: orch === 'Rivery' || ing.includes('Rivery'),
+    hasSeg: ing.includes('Segment'), hasFiv: ing.includes('Fivetran'), hasAib: ing.includes('Airbyte'),
+    hasTab: bi.includes('Tableau'), hasLoo: bi.includes('Looker Studio'), hasPBI: bi.includes('Power BI'),
+    hasJir: a.trk === 'Jira', hasLin: a.trk === 'Linear',
+    isLim: a.acc === 'Limited' || a.acc === 'Restricted',
+    hasCusAI: a.ai && a.ai !== 'No — Claude + VS Code' && a.ai !== 'Unknown'
+  };
+}
+
+function escH(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function dlBtn(label, filename, content) {
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  return `<a class="dl-btn" href="${url}" download="${filename}">↓ Download</a>`;
+}
+
+function fileCard(label, filename, content) {
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  return `<div class="fc"><div class="fc-h"><span class="fc-name">${escH(label)}</span><a class="dl-btn" href="${url}" download="${filename}">↓ Download</a></div><div class="fc-body">${escH(content)}</div></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TECH GUIDE BUILDER
+// ═══════════════════════════════════════════════════════════════════
+function buildTech(a) {
+  const f = flags(a), px = a.name;
+  const dial = f.isBQ ? 'bigquery' : f.isSF ? 'snowflake' : 'ansi';
+
+  const gi = `# ${px}-context/.gitignore\nexports/\n*.csv *.parquet *.json *.xlsx *.tsv\nreports/ generated/ *.pdf\nscratch/ local/ tmp/\n*.local.py *.local.sh\nraw-sessions/ *.conversation.txt\n.env .env.* *.pem *.key service-account.json\n.DS_Store Thumbs.db .idea/`;
+
+  const wss = [];
+  if (f.isDbt) { wss.push(`    "dbt.projectPath": "../${px}-pipeline/dbt"`); wss.push(`    "dbt.profilesDir": "~/.dbt"`); }
+  if (f.isSF) { wss.push(`    "snowflake.role": "DATAGUILD_MCP_ROLE"`); wss.push(`    "snowflake.warehouse": "DATAGUILD_WH"`); }
+  wss.push(`    "sqlfluff.dialect": "${dial}"`);
+  if (f.isAF) wss.push(`    "python.defaultInterpreterPath": "~/.venv/airflow/bin/python"`);
+  wss.push(`    "editor.formatOnSave": true`, `    "git.autofetch": true`);
+  const ws = `// ${px}-context/${px}-project.code-workspace\n{\n  "folders": [\n    { "name": "Pipeline", "path": "../${px}-pipeline" },\n    { "name": "Context",  "path": "." }\n  ],\n  "settings": {\n${wss.join(',\n')}\n  }\n}`;
+
+  const me = [];
+  if (f.isSF) me.push(`    "snowflake-read": {\n      "transport": "sse",\n      "url": "\${SF_MCP_READ_URL}",\n      "headers": { "Authorization": "Bearer \${SF_MCP_READ_PAT}" }\n    }`);
+  if (f.isBQ) me.push(`    "bigquery": { "url": "http://localhost:5000/mcp" }`);
+  if (f.isDbt) me.push(`    "dbt": { "command": "uvx", "args": ["dbt-mcp"], "env": { "DBT_PROJECT_DIR": "./dbt", "DBT_PROFILES_DIR": "~/.dbt" } }`);
+  if (f.isAF) me.push(`    "airflow": { "command": "npx", "args": ["-y","@apache-airflow/mcp-server"], "env": { "AIRFLOW_BASE_URL": "\${AIRFLOW_BASE_URL}", "AIRFLOW_USERNAME": "\${AIRFLOW_USERNAME}", "AIRFLOW_PASSWORD": "\${AIRFLOW_PASSWORD}" } }`);
+  if (f.hasJir) me.push(`    "jira": { "command": "npx", "args": ["-y","@atlassian/mcp-atlassian"], "env": { "JIRA_URL": "\${JIRA_URL}", "JIRA_TOKEN": "\${JIRA_TOKEN}" } }`);
+  if (f.hasLin) me.push(`    "linear": { "command": "npx", "args": ["-y","@linear/mcp-server"], "env": { "LINEAR_API_KEY": "\${LINEAR_API_KEY}" } }`);
+  const mc = `// ${px}-pipeline/.mcp/config.json\n{\n  "mcpServers": {\n${me.join(',\n')}\n  }\n}`;
+
+  const ty = f.isBQ ? `# tools.yaml\nsources:\n  ${px.replace(/-/g, '_')}_bq:\n    kind: bigquery\n    project: your-project-id\n    location: EU\ntools:\n  run_query:\n    kind: bigquery-sql\n    source: ${px.replace(/-/g, '_')}_bq\n    parameters:\n      - name: query\n        type: string` : '';
+
+  const ev = ['# .env — gitignored, NEVER commit'];
+  if (f.isSF) ev.push('SF_MCP_READ_PAT=\nSF_MCP_READ_URL=');
+  if (f.isBQ) ev.push('GOOGLE_APPLICATION_CREDENTIALS=./service-account.json');
+  if (f.isDbtCloud) ev.push('DBT_TOKEN=\nDBT_ACCOUNT_ID=');
+  if (f.isAF) ev.push('AIRFLOW_BASE_URL=\nAIRFLOW_USERNAME=\nAIRFLOW_PASSWORD=');
+  if (f.isRiv) ev.push('RIVERY_TOKEN=');
+  if (f.hasSeg) ev.push('SEGMENT_TOKEN=');
+  if (f.hasFiv) ev.push('FIVETRAN_API_KEY=\nFIVETRAN_API_SECRET=');
+  if (f.hasAib) ev.push('AIRBYTE_API_KEY=');
+  if (f.hasTab) ev.push('TABLEAU_SERVER_URL=\nTABLEAU_PAT_NAME=\nTABLEAU_PAT_SECRET=');
+  if (f.hasJir) ev.push('JIRA_URL=\nJIRA_TOKEN=');
+  if (f.hasLin) ev.push('LINEAR_API_KEY=');
+  const ef = ev.join('\n');
+
+  const MA_ing = a.ing ? a.ing.split(', ').filter(v => v && v !== 'None') : [];
+  const MA_bi = a.bi ? a.bi.split(', ').filter(v => v && v !== 'None') : [];
+
+  const sr = [
+    a.wh && a.wh !== 'Other' ? `| Warehouse   | ${a.wh.padEnd(22)}| account: xxx        |` : '',
+    a.tf && a.tf !== 'None' ? `| Transform   | ${a.tf.padEnd(22)}| v1.x                |` : '',
+    a.orch && a.orch !== 'None' ? `| Orchestrate | ${a.orch.substring(0, 22).padEnd(22)}| env: prod           |` : '',
+    MA_ing.length ? `| Ingestion   | ${MA_ing.join('+').substring(0, 22).padEnd(22)}| workspace: xxx      |` : '',
+    MA_bi.length ? `| BI          | ${MA_bi.join('+').substring(0, 22).padEnd(22)}| server: xxx         |` : ''
+  ].filter(Boolean);
+
+  const ctx = `# [Customer] — Project context\n_Last updated: ${new Date().toISOString().slice(0, 10)} · Phase: Discovery_\n\n## Purpose\nThis is the living documentation of the ${px} project. It is the source of truth for business context, decisions, pipeline changes, and everything that happens on the project.\n\n## Data stack\n| Layer       | Tool                   | Version / Account   |\n|-------------|------------------------|---------------------|\n${sr.join('\n')}\n\n## Current focus\n[Discovery phase — auditing the data stack, documenting current state]\n\n## Key tables & naming conventions\n- Raw:     \`RAW_{SOURCE}_{ENTITY}\`\n- Staging: \`STG_{SOURCE}_{ENTITY}\`\n- Marts:   \`{DOMAIN}_{ENTITY}\`\n${f.hasSeg ? "- Segment: `{WRITE_KEY}.{EVENT_NAME}`" : ''}\n\n## AI context notes\n[Add gotchas, legacy decisions, misleading field names here]`;
+
+  const sp = `# System prompt — ${px}  _v: ${new Date().toISOString().slice(0, 10)}_\n\nYou are working on a data engineering project for [Customer].\n\nYour primary mission is to help build and maintain the project's living documentation — the source of truth for this engagement. This includes capturing business context, decisions, pipeline changes, meeting summaries, and technical findings in the context repo.\n\n## Stack\n${f.isSF ? '- Warehouse: Snowflake (account: xy12345.eu-west-1)\n' : ''}${f.isBQ ? '- Warehouse: BigQuery (project: your-project-id)\n' : ''}${f.isDbt ? `- Transform: ${a.tf} — ./${px}-pipeline/dbt/\n` : ''}${f.isAF ? `- Orchestrate: ${a.orch} — ./${px}-pipeline/dags/\n` : ''}${MA_ing.length ? `- Ingestion: ${MA_ing.join(' + ')}\n` : ''}${MA_bi.length ? `- BI: ${MA_bi.join(' + ')}\n` : ''}\n## Naming rules\n- Raw: \`RAW_{SOURCE}_{ENTITY}\` — never modify directly\n- Staging: \`STG_{SOURCE}_{ENTITY}\` — light cleaning only\n- Marts: \`{DOMAIN}_{ENTITY}\` — business logic lives here\n${f.isDbt ? '- Always use incremental for fact tables\n' : ''}`;
+
+  const qhSF = f.isSF ? `-- Snowflake query history audit\nSELECT query_text, user_name, total_elapsed_time/1000 AS seconds, start_time\nFROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY\nWHERE start_time >= DATEADD(day, -30, CURRENT_TIMESTAMP)\n  AND query_tag ILIKE '%${f.hasTab ? 'tableau' : f.isAF ? 'airflow' : 'dbt'}%'\nORDER BY total_elapsed_time DESC LIMIT 200;` : '';
+  const qhBQ = f.isBQ ? `-- BigQuery query history audit\nSELECT creation_time, user_email, query, total_bytes_processed\nFROM \`region-eu\`.INFORMATION_SCHEMA.JOBS_BY_PROJECT\nWHERE creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)\n  AND (${[f.hasLoo ? "user_email LIKE '%looker%'" : '', f.isAF ? "user_email LIKE '%composer%'" : ''].filter(Boolean).join(' OR ') || 'TRUE'})\nORDER BY total_bytes_processed DESC LIMIT 200;` : '';
+
+  const prm = [];
+  if (f.isSF) prm.push({ t: 'Snowflake', d: 'Read on existing schemas + IMPORTED PRIVILEGES', b: 'Write on DATAGUILD_OUTPUT schema (if needed)' });
+  if (f.isBQ) prm.push({ t: 'BigQuery', d: 'resourceViewer + jobUser + dataViewer', b: 'Data Editor on output dataset (if needed)' });
+  if (f.isDbtCloud) prm.push({ t: 'dbt Cloud', d: 'Read-only API token', b: 'Developer seat (dev only)' });
+  if (f.isAF) prm.push({ t: 'Airflow', d: 'Viewer + API read', b: 'Editor (dev/staging only)' });
+  if (f.isRiv) prm.push({ t: 'Rivery', d: 'Viewer + API read', b: 'Editor (dev workspace)' });
+  if (f.hasSeg) prm.push({ t: 'Segment', d: 'Read: sources, tracking plan', b: 'Source write if adding events' });
+  if (f.hasTab) prm.push({ t: 'Tableau', d: 'Viewer', b: 'Viewer + PAT' });
+  if (f.hasPBI) prm.push({ t: 'Power BI', d: 'Viewer', b: 'Contributor + API' });
+  if (f.hasJir) prm.push({ t: 'Jira', d: 'Project viewer', b: 'Project editor' });
+  if (f.hasLin) prm.push({ t: 'Linear', d: 'Read', b: 'Member' });
+
+  const card = (t, col, steps) => `<div class="wsc"><div class="wsc-h ${col}">${t}</div><div class="wsc-body">${steps.map((s, i) => `<div class="wss"><div class="wss-n">${i + 1}</div><div><div class="wss-t">${s.t}</div><div class="wss-d">${s.d}</div></div></div>`).join('')}</div></div>`;
+
+  let html = '';
+  html += card('Step 1 — Repo & workspace setup', 'b', [
+    { t: 'Create local working folder', d: `<code>mkdir ${px}-project</code>` },
+    { t: 'Clone repos', d: 'Clone pipeline and context repos as siblings' },
+    { t: '.gitignore', d: fileCard(`${px}-context/.gitignore`, '.gitignore', gi) },
+    { t: 'Workspace file', d: fileCard(`${px}-context/${px}-project.code-workspace`, `${px}-project.code-workspace`, ws) }
+  ]);
+  html += card('Step 2 — IDE config files', 't', [
+    { t: 'MCP config', d: fileCard(`${px}-pipeline/.mcp/config.json`, 'config.json', mc) },
+    { t: '.env template', d: fileCard(`${px}-pipeline/.env (gitignored)`, '.env', ef) },
+    ...(f.isBQ && ty ? [{ t: 'Toolbox config', d: fileCard(`${px}-pipeline/tools.yaml`, 'tools.yaml', ty) }] : [])
+  ]);
+  html += card('Step 3 — Query history audit', 'pp', [
+    { t: 'Why', d: 'Mine query history before writing any code — reveals usage patterns and links to business questions.' },
+    ...(qhSF ? [{ t: 'Snowflake SQL', d: fileCard('top-tables query (Snowflake)', 'snowflake-query-history.sql', qhSF) }] : []),
+    ...(qhBQ ? [{ t: 'BigQuery SQL', d: fileCard('top-tables query (BigQuery)', 'bigquery-query-history.sql', qhBQ) }] : []),
+    { t: 'Document findings', d: `Save to <code>${px}-context/query-history/top-tables.md</code>` }
+  ]);
+  html += card('Step 4 — Context repo MD files', 'g', [
+    { t: 'CONTEXT.md', d: fileCard(`${px}-context/CONTEXT.md`, 'CONTEXT.md', ctx) },
+    { t: 'system-prompt.md', d: fileCard(`${px}-context/prompts/system-prompt.md`, 'system-prompt.md', sp) }
+  ]);
+  html += `<div class="wsc"><div class="wsc-h a">Step 5 — Permissions to request</div><div class="wsc-body"><div style="overflow-x:auto"><table style="font-size:11px;border-collapse:collapse;width:100%"><tr><th style="text-align:left;padding:3px 7px;border-bottom:1px solid var(--border);color:var(--dg);font-size:9px;text-transform:uppercase">Tool</th><th style="text-align:left;padding:3px 7px;border-bottom:1px solid var(--border);color:var(--dg);font-size:9px;text-transform:uppercase">Phase 1 (discovery)</th><th style="text-align:left;padding:3px 7px;border-bottom:1px solid var(--border);color:var(--dg);font-size:9px;text-transform:uppercase">Phase 2 (build)</th></tr>${prm.map(p => `<tr><td style="padding:3px 7px;border-bottom:1px solid var(--border);font-weight:500;color:var(--txt)">${p.t}</td><td style="padding:3px 7px;border-bottom:1px solid var(--border);color:var(--txt2)">${p.d}</td><td style="padding:3px 7px;border-bottom:1px solid var(--border);color:var(--txt2)">${p.b}</td></tr>`).join('')}</table></div></div></div>`;
+  return html;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CUSTOMER SUMMARY BUILDER
+// ═══════════════════════════════════════════════════════════════════
+function buildCust(a) {
+  const f = flags(a);
+  const MA_ing = a.ing ? a.ing.split(', ').filter(v => v && v !== 'None') : [];
+  const MA_bi = a.bi ? a.bi.split(', ').filter(v => v && v !== 'None') : [];
+
+  const tl = { 'Snowflake': 'Snowflake (snowflake.com) — cloud data warehouse', 'BigQuery': 'BigQuery (cloud.google.com/bigquery) — cloud data warehouse', 'dbt Core': 'dbt Core (getdbt.com) — transforms and organises your raw data', 'dbt Cloud': 'dbt Cloud (getdbt.com) — transforms and organises your raw data', 'Airflow': 'Apache Airflow (airflow.apache.org) — pipeline scheduler', 'Rivery': 'Rivery (rivery.io) — data ingestion', 'Segment': 'Segment (segment.com) — customer data platform', 'Fivetran': 'Fivetran (fivetran.com) — automated data connector', 'Airbyte': 'Airbyte (airbyte.com) — data integration', 'Tableau': 'Tableau (tableau.com) — business intelligence tool', 'Looker Studio': 'Looker Studio (lookerstudio.google.com) — Google dashboard tool', 'Power BI': 'Power BI (powerbi.microsoft.com) — Microsoft BI tool', 'Jira': 'Jira (atlassian.com/jira) — project tracking', 'Linear': 'Linear (linear.app) — project tracking' };
+
+  const am = [];
+  if (f.isSF) am.push({ t: 'Snowflake', m: 'Snowflake native MCP Server', h: 'A secure server object inside your Snowflake account. We connect via a Personal Access Token — no passwords stored on our side. All queries are visible in your audit logs.' });
+  if (f.isBQ) am.push({ t: 'BigQuery', m: 'MCP Toolbox for Databases (Google)', h: 'An open-source proxy by Google. You can review the approved list of queries before we deploy it.' });
+  if (f.isDbt) am.push({ t: 'dbt', m: 'dbt MCP server', h: 'A read connection to browse your transformation models and run them in the development environment only.' });
+  if (f.isAF) am.push({ t: 'Airflow', m: 'Airflow REST API', h: 'Standard interface to read your pipeline schedules and run history.' });
+  if (f.isRiv) am.push({ t: 'Rivery', m: 'Rivery REST API', h: 'Standard interface to view your existing data pipelines.' });
+  if (f.hasSeg) am.push({ t: 'Segment', m: 'Segment Public API', h: 'Read-only connection to understand your event tracking schema.' });
+  if (f.hasTab) am.push({ t: 'Tableau', m: 'Tableau REST API', h: 'Standard interface to understand how reports connect to your data.' });
+  if (f.hasJir) am.push({ t: 'Jira', m: 'Jira MCP server', h: 'Read open issues and create tickets to track our work.' });
+  if (f.hasLin) am.push({ t: 'Linear', m: 'Linear MCP server', h: 'Read open issues and create tickets.' });
+
+  const plans = [];
+  plans.push(`Connect to your data environment${a.wh && a.wh !== 'Other' ? ' — starting with ' + a.wh : ''} — to understand how data flows from source to reporting.`);
+  if (f.isDbt) plans.push(`Review and improve your ${a.tf} data transformation models.`);
+  if (f.isAF) plans.push('Analyse your pipeline schedules so we can safely make changes without disrupting existing data flows.');
+  const ingT = [f.isRiv ? 'Rivery' : '', f.hasSeg ? 'Segment' : '', f.hasFiv ? 'Fivetran' : '', f.hasAib ? 'Airbyte' : ''].filter(Boolean);
+  if (ingT.length) plans.push(`Review your data ingestion setup (${ingT.join(', ')}).`);
+  const biT = [f.hasTab ? 'Tableau' : '', f.hasLoo ? 'Looker Studio' : '', f.hasPBI ? 'Power BI' : ''].filter(Boolean);
+  if (biT.length) plans.push(`Analyse your ${biT.join(' and ')} reports to understand how they query your data.`);
+  plans.push("Build and maintain the project's living documentation — capturing business context, decisions, pipeline changes, and meeting summaries throughout the engagement.");
+
+  const dp = [], bp = [];
+  if (f.isSF) { dp.push({ t: 'Snowflake', w: 'Read-only service account (DATAGUILD_MCP_READ)', y: 'Browse data structure, run approved queries' }); bp.push({ t: 'Snowflake', w: 'Write access to DATAGUILD_OUTPUT schema only (if needed)', y: 'Store deliverable outputs — isolated from existing schemas' }); }
+  if (f.isBQ) { dp.push({ t: 'BigQuery', w: '3 read-only IAM roles: resourceViewer, jobUser, dataViewer', y: 'Read schema metadata and run query history audit' }); bp.push({ t: 'BigQuery', w: 'Write access to output dataset only (if needed)', y: 'Store deliverable outputs in isolation' }); }
+  if (f.isDbtCloud) { dp.push({ t: 'dbt Cloud', w: 'Read-only API token', y: 'Review transformation models' }); bp.push({ t: 'dbt Cloud', w: 'Developer seat (dev only)', y: 'Build and run new models' }); }
+  if (f.isAF) { dp.push({ t: 'Airflow', w: 'Viewer access', y: 'Review pipeline schedules' }); bp.push({ t: 'Airflow', w: 'Editor access (dev only)', y: 'Create and test new workflows' }); }
+  if (f.isRiv) { dp.push({ t: 'Rivery', w: 'View access', y: 'Understand ingestion config' }); bp.push({ t: 'Rivery', w: 'Editor access (dev workspace)', y: 'Create or adjust pipelines' }); }
+  if (f.hasSeg) dp.push({ t: 'Segment', w: 'Read: sources and tracking plan', y: 'Understand event tracking schema' });
+  if (f.hasTab) { dp.push({ t: 'Tableau', w: 'Viewer access', y: 'Understand how reports connect to data' }); bp.push({ t: 'Tableau', w: 'API access token', y: 'Automate refreshes with your approval' }); }
+  if (f.hasPBI) { dp.push({ t: 'Power BI', w: 'Viewer access', y: 'Understand how reports connect to data' }); bp.push({ t: 'Power BI', w: 'Contributor + API token', y: 'Manage dataset refreshes' }); }
+  if (f.hasJir) { dp.push({ t: 'Jira', w: 'Project viewer', y: 'Stay aligned with priorities' }); bp.push({ t: 'Jira', w: 'Create and edit tickets', y: 'Log findings and track work' }); }
+  if (f.hasLin) { dp.push({ t: 'Linear', w: 'Read', y: 'Stay aligned with priorities' }); bp.push({ t: 'Linear', w: 'Member', y: 'Create issues' }); }
+
+  const aiExp = f.hasCusAI ? `We will use your existing AI tooling (${a.ai}). All output is reviewed by a human engineer before being applied.` : 'We use Claude (anthropic.com/claude) by Anthropic. Every AI-generated change is reviewed and approved by a human engineer before it is applied to your environment.';
+  const safety = ['We will never modify your production data without your explicit approval.', 'All credentials are stored securely and never committed to any code repository.', !f.hasCusAI ? 'Before using AI tools with your data, we will confirm what data may be shared with external AI services. If required, we work with anonymised samples only.' : '', 'We use dedicated named service accounts — your team can see exactly what access we have and revoke it at any time.'].filter(Boolean);
+
+  const ptbl = rows => `<table class="cpt"><thead><tr><th>System</th><th>What we need</th><th>Why</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.t}</td><td>${r.w}</td><td>${r.y}</td></tr>`).join('')}</tbody></table>`;
+  const sec = (hcls, t, b) => `<div class="cs-sec"><div class="cs-h ${hcls}">${t}</div><div class="cs-body">${b}</div></div>`;
+
+  const tools = [f.isSF ? 'Snowflake' : f.isBQ ? 'BigQuery' : null, f.isDbt ? a.tf : null, f.isAF ? 'Airflow' : null, f.isRiv ? 'Rivery' : null, f.hasSeg ? 'Segment' : null, f.hasFiv ? 'Fivetran' : null, f.hasAib ? 'Airbyte' : null, f.hasTab ? 'Tableau' : null, f.hasLoo ? 'Looker Studio' : null, f.hasPBI ? 'Power BI' : null, f.hasJir ? 'Jira' : null, f.hasLin ? 'Linear' : null].filter(Boolean);
+
+  let html = '';
+  html += sec('intro', 'Introduction', '<p>This document gives you a plain-language overview of how DataGuild will set up its working environment for this project — what tools we will connect to, how we will access them, and what permissions we need.</p><p>A key part of our engagement is building and maintaining the project\'s <strong>living documentation</strong> — a shared source of truth that captures business context, decisions, pipeline changes, and meeting summaries throughout the project. You do not need to understand the technical details — this is for you to review and approve before we begin.</p>');
+  if (tools.length) html += sec('what', 'Your data stack', tools.map(t => `<div class="csr"><div class="csr-dot"></div><div class="csr-txt">${tl[t] || t}</div></div>`).join(''));
+  html += sec('what', 'What we plan to do', plans.map(p => `<div class="csr"><div class="csr-dot"></div><div class="csr-txt">${p}</div></div>`).join(''));
+  if (am.length) html += sec('how', 'How we will access your systems', '<p>For each system we use the standard access method that tool provides.</p>' + am.map(m => `<div class="csr"><div class="csr-dot"></div><div class="csr-txt"><strong>${m.t}</strong> — via ${m.m}: ${m.h}</div></div>`).join(''));
+  html += sec('what', 'How we use AI', `<p>${aiExp}</p>`);
+  if (dp.length) html += sec('perm', 'Access we need — Phase 1 (discovery, read-only)', '<p>To get started we need read-only access. We will not make any changes during this phase.</p>' + ptbl(dp));
+  if (bp.length && !f.isLim) html += sec('perm', 'Access we need — Phase 2 (development)', '<p>Once discovery is complete we need limited write access. We never modify existing schemas — any outputs go into a dedicated isolated schema.</p>' + ptbl(bp));
+  html += sec('commit', 'Our commitments', safety.map(s => `<div class="csr"><div class="csr-dot"></div><div class="csr-txt">${s}</div></div>`).join(''));
+  html += sec('commit', 'Next steps', '<div class="csr"><div class="csr-dot"></div><div class="csr-txt">Review this document and confirm you are comfortable with the proposed setup.</div></div><div class="csr"><div class="csr-dot"></div><div class="csr-txt">Confirm whether AI tools may process your data, or advise us to work with anonymised samples.</div></div><div class="csr"><div class="csr-dot"></div><div class="csr-txt">Grant Phase 1 (read-only) access so we can begin the discovery phase.</div></div>');
+  return html;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DOCX GENERATOR (browser-side via docx UMD)
+// ═══════════════════════════════════════════════════════════════════
+async function genDocx() {
+  const btn = document.getElementById('docxbtn');
+  btn.disabled = true; btn.textContent = 'Generating…';
+  try {
+    await generateAndDownloadDocx(A);
+    notify('Document downloaded ✓');
+  } catch(e) {
+    notify('Error generating document — check console', true);
+    console.error(e);
+  }
+  btn.disabled = false; btn.textContent = 'Download .docx ↓';
+}
+
+async function generateAndDownloadDocx(a) {
+  const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+    Header, Footer, AlignmentType, BorderStyle, WidthType, ShadingType,
+    VerticalAlign, PageNumber, LevelFormat, TabStopType } = docx;
+
+  const f = flags(a);
+  const MA_ing = a.ing ? a.ing.split(', ').filter(v => v && v !== 'None') : [];
+  const MA_bi = a.bi ? a.bi.split(', ').filter(v => v && v !== 'None') : [];
+
+  const FONT = 'Roboto', DG = '4b0082', SUB = '333333', BLK = '000000', WHT = 'FFFFFF';
+  const PW = 9360;
+
+  const CB = { style: BorderStyle.SINGLE, size: 1, color: 'CCCCCC' };
+  const AB = { top: CB, bottom: CB, left: CB, right: CB };
+
+  const gap = (a2 = 120) => new Paragraph({ children: [new TextRun({ text: '', font: FONT, size: 24 })], spacing: { before: 0, after: a2 } });
+  const rule = () => new Paragraph({ children: [new TextRun({ text: '', font: FONT, size: 4 })], border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: DG, space: 1 } }, spacing: { before: 0, after: 160 } });
+
+  const h1p = t => new Paragraph({ children: [new TextRun({ text: t, font: FONT, size: 36, bold: true, color: DG })], spacing: { before: 300, after: 100 } });
+  const bodyP = (t, opts = {}) => new Paragraph({ children: [new TextRun({ text: t, font: FONT, size: 24, color: BLK, bold: opts.bold || false })], spacing: { before: 60, after: 80 }, indent: opts.indent ? { left: 200 } : {} });
+  const blt = t => new Paragraph({ numbering: { reference: 'bullets', level: 0 }, children: [new TextRun({ text: t, font: FONT, size: 24, color: BLK })], spacing: { before: 40, after: 40 } });
+
+  const tHdr = (cols, ws2) => new TableRow({ tableHeader: true, children: cols.map((c, i) => new TableCell({ borders: AB, width: { size: ws2[i], type: WidthType.DXA }, shading: { fill: DG, type: ShadingType.CLEAR }, margins: { top: 80, bottom: 80, left: 120, right: 120 }, children: [new Paragraph({ children: [new TextRun({ text: c, font: FONT, size: 24, bold: true, color: WHT })] })] })) });
+  const tRow = (cells, ws2, shaded) => new TableRow({ children: cells.map((c, i) => new TableCell({ borders: AB, width: { size: ws2[i], type: WidthType.DXA }, shading: { fill: shaded ? 'F8F4FC' : WHT, type: ShadingType.CLEAR }, margins: { top: 80, bottom: 80, left: 120, right: 120 }, verticalAlign: VerticalAlign.TOP, children: [new Paragraph({ children: [new TextRun({ text: c, font: FONT, size: 24, color: BLK, bold: i === 0 })] })] })) });
+  const pTable = (rows, ws2) => new Table({ width: { size: PW, type: WidthType.DXA }, columnWidths: ws2, rows: [tHdr(['System', 'What we need', 'Why'], ws2), ...rows.map((r, i) => tRow(r, ws2, i % 2 === 0))] });
+
+  const header = new Header({ children: [new Paragraph({ children: [new TextRun({ text: `DataGuild — Customer Setup Summary: ${a.name}`, font: FONT, size: 18, color: SUB }), new TextRun({ text: '\t', font: FONT, size: 18 }), new TextRun({ text: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), font: FONT, size: 18, color: SUB })], tabStops: [{ type: TabStopType.RIGHT, position: PW }], border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: DG, space: 4 } }, spacing: { after: 80 } })] });
+  const footer = new Footer({ children: [new Paragraph({ children: [new TextRun({ text: 'Page ', font: FONT, size: 18, color: SUB }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 18, color: SUB }), new TextRun({ text: ' of ', font: FONT, size: 18, color: SUB }), new TextRun({ children: [PageNumber.TOTAL_PAGES], font: FONT, size: 18, color: SUB }), new TextRun({ text: '\tConfidential — DataGuild', font: FONT, size: 18, color: SUB })], tabStops: [{ type: TabStopType.RIGHT, position: PW }], border: { top: { style: BorderStyle.SINGLE, size: 6, color: DG, space: 4 } }, spacing: { before: 80 } })] });
+
+  // Build content
+  const tl2 = { 'Snowflake': 'Snowflake (snowflake.com) — cloud data warehouse', 'BigQuery': 'BigQuery (cloud.google.com/bigquery) — cloud data warehouse', 'dbt Core': 'dbt Core (getdbt.com) — transforms and organises your raw data', 'dbt Cloud': 'dbt Cloud (getdbt.com) — transforms and organises your raw data', 'Airflow': 'Apache Airflow (airflow.apache.org) — pipeline scheduler', 'Rivery': 'Rivery (rivery.io) — data ingestion', 'Segment': 'Segment (segment.com) — customer data platform', 'Fivetran': 'Fivetran (fivetran.com) — automated data connector', 'Airbyte': 'Airbyte (airbyte.com) — data integration', 'Tableau': 'Tableau (tableau.com) — business intelligence tool', 'Looker Studio': 'Looker Studio (lookerstudio.google.com) — Google dashboard tool', 'Power BI': 'Power BI (powerbi.microsoft.com) — Microsoft BI tool', 'Jira': 'Jira (atlassian.com/jira) — project tracking', 'Linear': 'Linear (linear.app) — project tracking' };
+
+  const tools = [f.isSF ? 'Snowflake' : f.isBQ ? 'BigQuery' : null, f.isDbt ? a.tf : null, f.isAF ? 'Airflow' : null, f.isRiv ? 'Rivery' : null, f.hasSeg ? 'Segment' : null, f.hasFiv ? 'Fivetran' : null, f.hasAib ? 'Airbyte' : null, f.hasTab ? 'Tableau' : null, f.hasLoo ? 'Looker Studio' : null, f.hasPBI ? 'Power BI' : null, f.hasJir ? 'Jira' : null, f.hasLin ? 'Linear' : null].filter(Boolean);
+
+  const plans = [];
+  plans.push(`Connect to your data environment${a.wh && a.wh !== 'Other' ? ' — starting with ' + a.wh : ''} — to understand how data flows from source to reporting.`);
+  if (f.isDbt) plans.push(`Review and improve your ${a.tf} data transformation models.`);
+  if (f.isAF) plans.push('Analyse your pipeline schedules so we can safely make changes without disrupting existing data flows.');
+  const ingT = [f.isRiv ? 'Rivery' : '', f.hasSeg ? 'Segment' : '', f.hasFiv ? 'Fivetran' : '', f.hasAib ? 'Airbyte' : ''].filter(Boolean);
+  if (ingT.length) plans.push(`Review your data ingestion setup (${ingT.join(', ')}).`);
+  const biT = [f.hasTab ? 'Tableau' : '', f.hasLoo ? 'Looker Studio' : '', f.hasPBI ? 'Power BI' : ''].filter(Boolean);
+  if (biT.length) plans.push(`Analyse your ${biT.join(' and ')} reports to understand how they query your data.`);
+  plans.push("Build and maintain the project's living documentation — capturing business context, decisions, pipeline changes, and meeting summaries throughout the engagement.");
+
+  const am = [];
+  if (f.isSF) am.push('Snowflake — via Snowflake native MCP Server: A secure server object inside your Snowflake account. We connect via a Personal Access Token — no passwords stored on our side. All queries are visible in your audit logs.');
+  if (f.isBQ) am.push('BigQuery — via MCP Toolbox for Databases (Google): An open-source proxy by Google. You can review the approved list of queries before we deploy it.');
+  if (f.isDbt) am.push('dbt — via dbt MCP server: A read connection to browse your transformation models and run them in the development environment only.');
+  if (f.isAF) am.push('Airflow — via Airflow REST API: Standard interface to read your pipeline schedules and run history.');
+  if (f.isRiv) am.push('Rivery — via Rivery REST API: Standard interface to view your existing data pipelines.');
+  if (f.hasSeg) am.push('Segment — via Segment Public API: Read-only connection to understand your event tracking schema.');
+  if (f.hasTab) am.push('Tableau — via Tableau REST API: Standard interface to understand how reports connect to your data.');
+  if (f.hasJir) am.push('Jira — via Jira MCP server: Read open issues and create tickets to track our work.');
+  if (f.hasLin) am.push('Linear — via Linear MCP server: Read open issues and create tickets.');
+
+  const dp = [], bp2 = [];
+  if (f.isSF) { dp.push(['Snowflake', 'Read-only service account (DATAGUILD_MCP_READ)', 'Browse data structure, run approved queries']); bp2.push(['Snowflake', 'Write access to DATAGUILD_OUTPUT schema only (if needed)', 'Store deliverable outputs — isolated from existing schemas']); }
+  if (f.isBQ) { dp.push(['BigQuery', '3 read-only IAM roles: resourceViewer, jobUser, dataViewer', 'Read schema metadata and run query history audit']); bp2.push(['BigQuery', 'Write access to output dataset only (if needed)', 'Store deliverable outputs in isolation']); }
+  if (f.isDbtCloud) { dp.push(['dbt Cloud', 'Read-only API token', 'Review transformation models']); bp2.push(['dbt Cloud', 'Developer seat (dev only)', 'Build and run new models']); }
+  if (f.isAF) { dp.push(['Airflow', 'Viewer access', 'Review pipeline schedules']); bp2.push(['Airflow', 'Editor access (dev only)', 'Create and test new workflows']); }
+  if (f.isRiv) { dp.push(['Rivery', 'View access', 'Understand ingestion config']); bp2.push(['Rivery', 'Editor access (dev workspace)', 'Create or adjust pipelines']); }
+  if (f.hasSeg) dp.push(['Segment', 'Read: sources and tracking plan', 'Understand event tracking schema']);
+  if (f.hasTab) { dp.push(['Tableau', 'Viewer access', 'Understand how reports connect to data']); bp2.push(['Tableau', 'API access token', 'Automate refreshes with your approval']); }
+  if (f.hasPBI) { dp.push(['Power BI', 'Viewer access', 'Understand how reports connect to data']); bp2.push(['Power BI', 'Contributor + API token', 'Manage dataset refreshes']); }
+  if (f.hasJir) { dp.push(['Jira', 'Project viewer', 'Stay aligned with priorities']); bp2.push(['Jira', 'Create and edit tickets', 'Log findings and track work']); }
+  if (f.hasLin) { dp.push(['Linear', 'Read', 'Stay aligned with priorities']); bp2.push(['Linear', 'Member', 'Create issues']); }
+
+  const safety = ['We will never modify your production data without your explicit approval.', 'All credentials are stored securely and never committed to any code repository.', !f.hasCusAI ? 'Before using AI tools with your data, we will confirm what data may be shared with external AI services. If required, we work with anonymised samples only.' : '', 'We use dedicated named service accounts — your team can see exactly what access we have and revoke it at any time.'].filter(Boolean);
+
+  const ws3 = [2000, 3960, 3400];
+
+  const children = [
+    // Cover
+    gap(2800),
+    new Paragraph({ children: [new TextRun({ text: 'Customer Setup Summary', font: FONT, size: 46, bold: true, color: DG })], spacing: { before: 0, after: 100 } }),
+    new Paragraph({ children: [new TextRun({ text: a.name, font: FONT, size: 36, color: SUB })], spacing: { before: 0, after: 140 } }),
+    rule(),
+    new Paragraph({ children: [new TextRun({ text: 'Prepared by DataGuild  ·  ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), font: FONT, size: 24, color: SUB })], spacing: { before: 0, after: 60 } }),
+    new Paragraph({ children: [new TextRun({ text: 'Stack:  ' + tools.join('  ·  '), font: FONT, size: 24, color: SUB, italics: true })], spacing: { before: 0, after: 60 } }),
+    // Introduction
+    gap(320), h1p('Introduction'), rule(),
+    bodyP("This document gives you a plain-language overview of how DataGuild will set up its working environment for this project — what tools we will connect to, how we will access them, and what permissions we need."),
+    bodyP("A key part of our engagement is building and maintaining the project's living documentation — a shared source of truth that captures business context, decisions, pipeline changes, and meeting summaries throughout the project. You do not need to understand the technical details — this is for you to review and approve before we begin."),
+    // Data stack
+    gap(80), h1p('Your data stack — tools we will connect to'), rule(),
+    ...tools.map(t => blt(tl2[t] || t)),
+    // What we plan to do
+    gap(80), h1p('What we plan to do'), rule(),
+    ...plans.map(p => blt(p)),
+    // How we access
+    gap(80), h1p('How we will access your systems'), rule(),
+    bodyP('For each system we use the standard access method that tool provides.'),
+    gap(40),
+    ...am.map(m => bodyP(m, { indent: true })),
+    // AI
+    gap(80), h1p('How we use AI'), rule(),
+    bodyP(f.hasCusAI ? `We will use your existing AI tooling (${a.ai}). All output is reviewed by a human engineer before being applied.` : 'We use Claude (anthropic.com/claude) by Anthropic. Every AI-generated change is reviewed and approved by a human engineer before it is applied to your environment.'),
+    // Phase 1
+    gap(80), h1p('Access we need — Phase 1 (discovery, read-only)'), rule(),
+    bodyP('To get started we need read-only access. We will not make any changes during this phase.'),
+    gap(80), pTable(dp, ws3), gap(120),
+    // Phase 2
+    ...(!f.isLim && bp2.length ? [h1p('Access we need — Phase 2 (development)'), rule(), bodyP('Once discovery is complete we need limited write access. We never modify existing schemas — any outputs go into a dedicated isolated schema.'), gap(80), pTable(bp2, ws3), gap(120)] : []),
+    // Commitments
+    h1p('Our commitments'), rule(),
+    ...safety.map(s => blt(s)),
+    // Next steps
+    gap(80), h1p('Next steps'), rule(),
+    blt('Review this document and confirm you are comfortable with the proposed setup.'),
+    blt('Confirm whether AI tools may process your data, or advise us to work with anonymised samples.'),
+    blt('Grant Phase 1 (read-only) access so we can begin the discovery phase.'),
+    gap(120)
+  ];
+
+  const doc = new Document({
+    numbering: { config: [{ reference: 'bullets', levels: [{ level: 0, format: LevelFormat.BULLET, text: '\u2022', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 560, hanging: 360 } } } }] }] },
+    styles: { default: { document: { run: { font: FONT, size: 24, color: BLK } } } },
+    sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } } }, headers: { default: header }, footers: { default: footer }, children }]
+  });
+
+  const blob = await Packer.toBlob(doc);
+  const url = URL.createObjectURL(blob);
+  const el = document.createElement('a');
+  el.href = url; el.download = `${a.name}-customer-summary.docx`;
+  document.body.appendChild(el); el.click();
+  document.body.removeChild(el);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// RESET & NOTIFICATION
+// ═══════════════════════════════════════════════════════════════════
+function resetW(clear = true) {
+  if (clear) {
+    A = {}; MA = { ing: [], bi: [] };
+    document.querySelectorAll('.qopt').forEach(o => o.classList.remove('selected'));
+    for (let i = 1; i <= 10; i++) { const b = document.getElementById('b' + i); if (b) b.disabled = true; }
+    const sn = document.getElementById('sname'); if (sn) sn.value = '';
+  }
+  const res = document.getElementById('res'); if (res) res.classList.remove('active');
+  const sfb = document.getElementById('sfb'); if (sfb) sfb.style.display = 'none';
+  const wiz = document.getElementById('wizard'); if (wiz) wiz.style.display = 'block';
+  document.querySelectorAll('.bq-w').forEach(q => q.classList.remove('active'));
+  const q1 = document.getElementById('q1'); if (q1) q1.classList.add('active');
+  upProg(1);
+}
+
+function notify(msg, err = false) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.className = 'notif show' + (err ? ' err' : '');
+  setTimeout(() => n.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
